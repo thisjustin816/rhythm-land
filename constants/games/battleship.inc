@@ -35,6 +35,16 @@ DEF BOAT_Y EQU -24
 DEF BOAT_SPEED_X EQU 0
 DEF BOAT_SPEED_Y EQU 2.0f
 
+; A boat's nose peeks onto the screen to warn the player before the boat
+; comes in, for as long as the boat then takes to reach the right place to
+; be shot
+DEF BOAT_PEEK_TIME EQU MUSIC_BATTLESHIP_SPEED * 2
+DEF BOAT_PEEK_SPEED_Y EQU 0.5f
+DEF BOAT_PEEK_Y EQU BOAT_Y - BOAT_PEEK_TIME / 2
+
+; Number of frames before a hit that its warning comes
+DEF BATTLESHIP_CUE_TIME EQU BOAT_PEEK_TIME + MUSIC_BATTLESHIP_SPEED * 2
+
 ; Explosions
 DEF EXPLOSION_LEFT_X EQU BOAT_LEFT_X
 DEF EXPLOSION_RIGHT_X EQU BOAT_RIGHT_X

@@ -30,6 +30,7 @@ ActorRoutineTable::
     full_pointer Null   ; ACTOR_PROJECTILE
     full_pointer xActorBoatLeft ; ACTOR_BOAT_LEFT
     full_pointer xActorBoatRight    ; ACTOR_BOAT_RIGHT
+    full_pointer Null   ; ACTOR_BOAT_PEEK
     full_pointer Null   ; ACTOR_SMALL_EXPLOSION
     full_pointer Null   ; ACTOR_LARGE_MEDAL
     full_pointer Null   ; ACTOR_SMALL_MEDAL
@@ -65,6 +66,7 @@ ActorAnimationTable::
     full_pointer xActorProjectileAnimation  ; ACTOR_PROJECTILE
     full_pointer xActorBoatAnimation    ; ACTOR_BOAT_LEFT
     full_pointer xActorBoatAnimation    ; ACTOR_BOAT_RIGHT
+    full_pointer xActorBoatPeekAnimation    ; ACTOR_BOAT_PEEK
     full_pointer xActorSmallExplosionAnimation  ; ACTOR_SMALL_EXPLOSION
     full_pointer xActorMedalAnimation   ; ACTOR_LARGE_MEDAL
     full_pointer xActorMedalAnimation   ; ACTOR_SMALL_MEDAL
@@ -100,6 +102,7 @@ ActorMetaspriteTable::
     full_pointer xActorProjectileMetasprites    ; ACTOR_PROJECTILE
     full_pointer xActorBoatMetasprites  ; ACTOR_BOAT_LEFT
     full_pointer xActorBoatMetasprites  ; ACTOR_BOAT_RIGHT
+    full_pointer xActorBoatPeekMetasprites  ; ACTOR_BOAT_PEEK
     full_pointer xActorSmallExplosionMetasprites    ; ACTOR_SMALL_EXPLOSION
     full_pointer xActorLargeMedalMetasprites    ; ACTOR_LARGE_MEDAL
     full_pointer xActorSmallMedalMetasprites    ; ACTOR_SMALL_MEDAL

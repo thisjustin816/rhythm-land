@@ -13,6 +13,9 @@ SFX_Table::
     DW SFX8_CHNL0, 0, 0, 0
     DW SFX9_CHNL0, 0, 0, 0
     DW 0, 0, 0, SFX10_CHNL3
+    DW SFX11_CHNL0, 0, 0, 0
+    DW SFX12_CHNL0, 0, 0, 0
+    DW SFX13_CHNL0, 0, 0, 0
 
 SFX1_CHNL0:
     DB $07, $0B, $1F
@@ -187,3 +190,33 @@ SFX10_CHNL3:
     DB $00, $01, $0A, $33
     DB $05, $E2, $01, $80
     DB $00, $12, $02
+
+; Not made with the tracker: two short notes that say which side a boat is
+; coming from by their pitch, and by where they are in stereo
+; Left: C6, C6
+SFX11_CHNL0:
+    DB $09, $0B, $08, $0A
+    DB $40, $05, $C1, $04
+    DB $83, $87, $00, $04
+    DB $05, $C1, $04, $83
+    DB $87, $00, $04, $00
+    DB $04, $05, $00, $01
+    DB $80, $02
+; Right: G6, G6
+SFX12_CHNL0:
+    DB $08, $0B, $08, $0A
+    DB $40, $05, $C1, $04
+    DB $AC, $87, $00, $04
+    DB $05, $C1, $04, $AC
+    DB $87, $00, $04, $00
+    DB $04, $05, $00, $01
+    DB $80, $02
+; Both: C6, G6
+SFX13_CHNL0:
+    DB $07, $0B, $08, $0A
+    DB $40, $05, $C1, $04
+    DB $83, $87, $00, $04
+    DB $05, $C1, $04, $AC
+    DB $87, $00, $04, $00
+    DB $04, $05, $00, $01
+    DB $80, $02

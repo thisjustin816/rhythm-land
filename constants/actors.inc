@@ -1,5 +1,8 @@
 ; Number of spots to put in the actor tables
-DEF MAX_ACTOR_COUNT EQU 11
+; Enough for Battleship when the player fires as fast as possible. An actor
+; that doesn't fit isn't just missing: the code that creates it goes on to
+; set up the memory after the tables.
+DEF MAX_ACTOR_COUNT EQU 14
 
 ; Number of tiles to give each actor for tile streaming
 DEF ACTOR_RESERVED_TILE_COUNT EQU 16
@@ -39,6 +42,7 @@ DEF ACTOR_SHIP_CANNON RB 1
 DEF ACTOR_PROJECTILE RB 1
 DEF ACTOR_BOAT_LEFT RB 1
 DEF ACTOR_BOAT_RIGHT RB 1
+DEF ACTOR_BOAT_PEEK RB 1
 DEF ACTOR_SMALL_EXPLOSION RB 1
 DEF ACTOR_LARGE_MEDAL RB 1
 DEF ACTOR_SMALL_MEDAL RB 1
