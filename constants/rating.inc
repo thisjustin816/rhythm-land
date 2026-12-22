@@ -6,6 +6,7 @@ DEF RATING_OK_MIN EQU 6
 ; Percentage score 80-99 -> Great
 DEF RATING_GREAT_MIN EQU 8
 ; Percentage score 100 -> Perfect
+DEF RATING_PERFECT_MIN EQU 10
 
 ; Rating type IDs, just for the order of the rating text pointer table
 RSRESET

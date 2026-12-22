@@ -31,14 +31,3 @@ engine][gb-vwf]. It is licensed under [the MIT License][vwf-license].
 
 [gb-vwf]: https://github.com/ISSOtm/gb-vwf/tree/08c9305b1a2455b30e8441198fa42581f39ea880
 [vwf-license]: https://github.com/ISSOtm/gb-vwf/blob/08c9305b1a2455b30e8441198fa42581f39ea880/LICENSE
-
-## `CalcPercentDigit`
-Found in [code/rating.asm](/code/rating.asm). From *Libbet*'s
-[src/bcd.z80][bcd], originally called `pctdigit`.
-
-Original code from Damian Yerrick's [*Libbet and the Magic Floor*][libbet].
-It is licensed under [the zlib License][libbet-license].
-
-[libbet]: https://github.com/pinobatch/libbet/tree/41ba11276a616a89975902d625e94f6ce5feb484
-[libbet-license]: https://github.com/pinobatch/libbet/blob/41ba11276a616a89975902d625e94f6ce5feb484/LICENSE
-[bcd]: https://github.com/pinobatch/libbet/blob/41ba11276a616a89975902d625e94f6ce5feb484/src/bcd.z80#L51-L95

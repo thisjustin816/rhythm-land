@@ -65,6 +65,16 @@ hLastPlayerHitNumber::
 ; for disallowing making a hit multiple times
 hLastRatedHitNumber::
     DS 1
+; Which of that hit's keys were rated, since the keys of a hit that uses
+; more than one don't have to be pressed on the same frame
+hLastRatedKeys:
+    DS 1
+
+; Total number of keys in all of the current game's hits so far
+; The rating counts above count keys, not hits, so this is what they add
+; up to if nothing was missed. A hit table can have at most 255.
+hHitKeyTotal::
+    DS 1
 
 SECTION "Engine Initialization", ROM0
 
@@ -89,6 +99,7 @@ EngineInit::
     ld      a, h
     ldh     [hHitTablePointer.high], a
     xor     a, a    ; Reset hLastHitKeys
+    ldh     [hHitKeyTotal], a
     call    SetNextHit.skip
     
     ; Reset hit rating counts
@@ -110,6 +121,8 @@ EngineInit::
     ld      [hli], a
     ASSERT hLastRatedHitNumber == hLastPlayerHitNumber + 1
     ld      [hli], a
+    ASSERT hLastRatedKeys == hLastRatedHitNumber + 1
+    ld      [hl], 0
     
     jp      BankedReturn
 
@@ -238,10 +251,24 @@ EngineUpdate::
     ; correct for the block at .wrong
     ldh     a, [hLastRatedHitNumber]
     cp      a, l    ; l = hit number
+    ld      l, LOW(hHitBadCount)
+    jr      nz, .firstRating
+    ; Only the keys of this hit that weren't rated yet are left to rate
+    ldh     a, [hLastRatedKeys]
+    cpl
+    and     a, b
+    jr      nz, .gotUnratedKeys
     ; Hit was made again, count it as Bad (negatively affect overall
     ; rating)
-    ld      l, LOW(hHitBadCount)
-    jr      z, .gotRatingBad
+    ldh     a, [hScratch1]  ; Restore hit number
+    jr      .gotRatingBad
+
+.firstRating
+    xor     a, a
+    ldh     [hLastRatedKeys], a
+    ld      a, b
+.gotUnratedKeys
+    ld      b, a    ; Save keys to rate for rating count
     
     ; The player has done everything right... but were they on-time?
     ld      a, c    ; Restore on-timeness
@@ -270,6 +297,11 @@ EngineUpdate::
 .gotRating
     ; Bad hits don't go here; give the player a chance to do better
     ldh     [hLastRatedHitNumber], a
+    ld      c, a    ; Save hit number
+    ldh     a, [hLastRatedKeys]
+    or      a, b    ; b = rated keys
+    ldh     [hLastRatedKeys], a
+    ld      a, c    ; Restore hit number
 .gotRatingBad
     ldh     [hLastPlayerHitNumber], a
 .countLoop
@@ -316,7 +348,11 @@ EngineUpdate::
     
     ld      l, LOW(hHitBadCount)
 .wrongCountLoop
-    inc     [hl]
+    ld      a, [hl]
+    inc     a
+    ; Clamp the counter to max value (2^8-1) to prevent overflow
+    jr      z, .wrongNext
+    ld      [hl], a
 .wrongNext
     srl     b   ; b = wrong keys
     jr      z, .noHit
@@ -426,6 +462,18 @@ SetNextHit:
     ; Set hit keys
     ld      a, [hli]
     ldh     [hNextHitKeys], a
+    
+    ; Add this hit's keys to the total
+    res     HITB_RELEASE, a
+    ld      b, a
+    ldh     a, [hHitKeyTotal]
+.countKeysLoop
+    srl     b
+    adc     a, 0
+    inc     b       ; Set Z if there are no more keys
+    dec     b
+    jr      nz, .countKeysLoop
+    ldh     [hHitKeyTotal], a
     
     ; Save new pointer
     ld      a, l
