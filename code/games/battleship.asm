@@ -124,13 +124,13 @@ xMap2:
 
 xActorShipCannonDefinition:
     DB ACTOR_SHIP_CANNON
-    DB BATTLESHIP_CANNON_X, BATTLESHIP_CANNON_Y
-    DB 0, 0
+    DB BATTLESHIP_CANNON_X, BATTLESHIP_CANNON_Y + BATTLESHIP_START_OFFSET
+    DB 0, BATTLESHIP_START_SPEED
 .end
 xActorShipDefinition:
     DB ACTOR_SHIP
-    DB BATTLESHIP_SHIP_X, BATTLESHIP_SHIP_Y
-    DB 0, 0
+    DB BATTLESHIP_SHIP_X, BATTLESHIP_SHIP_Y + BATTLESHIP_START_OFFSET
+    DB 0, BATTLESHIP_START_SPEED
 
 xGameBattleship::
     rst     WaitVBlank
@@ -182,6 +182,15 @@ xGameBattleship::
     
     call    EngineUpdate
     call    ActorsUpdate
+    
+    ; Stop the ship when it gets into place
+    ld      a, [wActorYPosTable + BATTLESHIP_SHIP_ACTOR]
+    cp      a, BATTLESHIP_SHIP_Y
+    jr      nz, .shipOk
+    xor     a, a
+    ld      [wActorYSpeedTable + BATTLESHIP_SHIP_ACTOR], a
+    ld      [wActorYSpeedTable + BATTLESHIP_CANNON_ACTOR], a
+.shipOk
     
     ; Check for warning about a boat
     call    WarningUpdate

@@ -183,6 +183,24 @@ class Explosions(unittest.TestCase):
             self.assertEqual(shown, [None])
 
 
+class Ship(unittest.TestCase):
+    def test_sails_in_before_the_first_warning(self):
+        with Game() as game:
+            game.to_game_select()
+            game.start_game(BATTLESHIP)
+            tops = []
+            game.hook("WaitVBlank", lambda: tops.append(game.pb.memory[
+                game.address("wActorYPosTable") + 1]))
+            warned = []
+            game.hook("SFX_Play", lambda: warned.append(len(tops)))
+            game.wait(lambda: warned, what="warning")
+            self.assertGreaterEqual(tops[0], 143)
+            self.assertEqual(tops[50:], [96] * (len(tops) - 50))
+            self.assertEqual(tops, sorted(tops, reverse=True))
+            # Both parts stop at the same time
+            self.assertEqual(game.read("wActorYPosTable"), 127)
+
+
 class Buttons(unittest.TestCase):
     def check_read_in_vblank(self, number):
         """Copying a lot of tiles must not make the buttons late."""

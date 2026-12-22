@@ -103,7 +103,8 @@ class Transition(unittest.TestCase):
         self.check_objects(SKATER_DUDE, wipes=(OUT,))
 
     def test_objects_battleship(self):
-        self.check_objects(BATTLESHIP)
+        # The ship only sails in when the game starts
+        self.check_objects(BATTLESHIP, wipes=(OUT,))
 
     def test_objects_seagull_serenade(self):
         self.check_objects(SEAGULL_SERENADE)
