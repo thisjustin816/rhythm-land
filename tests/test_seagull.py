@@ -4,13 +4,17 @@ import os
 import sys
 import unittest
 
+from PIL import Image
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from harness import SEAGULL_SERENADE, Game, on_time
+from harness import ROOT, SEAGULL_SERENADE, Game, on_time
 
 HITS = 27
 SQUAWKS = 54
 # Notes from here on came out of the player's beak
 MINE = 119
+# Where no sprites go, under the clouds
+STILL = (0, 20, 40, 144)
 ACTORS = 14
 # There are tiles for this many before they reach the background's
 TILE_ACTORS = 8
@@ -18,6 +22,11 @@ EMPTY = 255
 # First tiles of the cels of each note
 HALF, QUARTER, EIGHTH, BEAMED = ({0x0C, 0x0E}, {0x00, 0x02}, {0x04, 0x06}, {0x08, 0x0A})
 KEY_NOTES = {"down": HALF, "left": QUARTER, "right": QUARTER, "up": EIGHTH}
+
+
+def shades(image):
+    """The emulator's grays aren't the same as the picture files'."""
+    return image.convert("L").point(lambda gray: gray // 64)
 
 
 class Seagull(unittest.TestCase):
@@ -102,6 +111,39 @@ class Seagull(unittest.TestCase):
     def test_no_note_for_a_squawk_at_the_wrong_time(self):
         seen = self.play(lambda index, keys: [(-40, keys)] if index == 0 else [], hits=2)
         self.assertEqual([actor for actor in seen if actor[2] >= MINE], [])
+
+    def test_only_the_clouds_scroll(self):
+        """Every frame of a busy stretch matches the picture they're drawn from."""
+        picture = Image.open(os.path.join(ROOT, "gfx", "seagull-serenade",
+                                          "background.bg.png"))
+        picture = shades(picture)
+        # The rows after the picture are the part that starts off the screen
+        sky = Image.new("L", (512, 24))
+        for x in (0, 256):
+            sky.paste(picture.crop((0, 0, 160, 24)), (x, 0))
+            sky.paste(picture.crop((0, 144, 96, 168)), (x + 160, 0))
+        still = picture.crop(STILL).tobytes()
+        scrolls = []
+        wrong = []
+
+        def watch(game):
+            # The picture was drawn before the scroll value that's there now
+            scrolls.append(game.read("hSCX"))
+            screen = shades(game.pb.screen.image)
+            clouds = screen.crop((0, 0, 160, 18)).tobytes()
+            if (screen.crop(STILL).tobytes() != still
+                    or clouds not in [sky.crop((x, 0, x + 160, 18)).tobytes()
+                                      for x in set(scrolls[-3:])]):
+                wrong.append((game.frames, scrolls[-1]))
+
+        with Game() as game:
+            game.to_game_select()
+            game.start_game(SEAGULL_SERENADE)
+            game.tick(2)
+            game.on_frame = watch
+            game.play(on_time, stop=lambda: game.read("hNextHitNumber") >= 6)
+        self.assertEqual(wrong, [])
+        self.assertGreater(len(set(scrolls)), 60)
 
 
 if __name__ == "__main__":

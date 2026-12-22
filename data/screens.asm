@@ -34,7 +34,7 @@ LYCHandlerTable::
     DW LYCHandlerSkaterDude
     DS 2
     DS 2
-    DS 2
+    DW LYCHandlerSeagullSerenade
     DS 2
     DS 2
     DS 2

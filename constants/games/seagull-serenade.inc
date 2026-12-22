@@ -10,6 +10,16 @@ DEF SYNC_SEAGULL_SERENADE_GROOVE EQU $10
 DEF SEAGULL_SERENADE_BGP EQU %11_10_01_00
 DEF SEAGULL_SERENADE_OBP0 EQU %11_01_00_00  ; Black, Light gray, White
 
+; The clouds scroll separately from the rest of the background
+; They move an even number of pixels to keep the sky's checkerboard still
+DEF CLOUD_SPEED EQU 2
+; Frames between each movement, must be a power of 2
+DEF CLOUD_DELAY EQU 16
+; Scanline under the clouds where scrolling ends
+DEF CLOUD_LYC EQU 19
+; Rows of the background map that the clouds are in
+DEF CLOUD_HEIGHT EQU 3
+
 ; Seagull actor positions
 DEF SEAGULL_1_X EQU 55
 DEF SEAGULL_1_Y EQU 69

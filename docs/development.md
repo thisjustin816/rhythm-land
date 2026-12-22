@@ -77,6 +77,12 @@ two seagulls on the left, and the last two are sweat beside the player's.
 The shape of a note shows which squawk it was: a half note for low, a quarter note
 for mid, an eighth note for high, and a beamed pair for a Perfect one.
 
+The clouds scroll by changing `SCX` below them, on scanline 19. They move two pixels
+at a time, because one pixel would make the sky's checkerboard flicker. The last
+three rows of `background.bg.png` are the part of the sky that starts off the
+screen, with the rest of the third cloud drawn in. The background uses 254 tiles,
+and the screen transition needs the last of the 256.
+
 ## Sprites during a screen transition
 
 Sprites are drawn over the window that makes the wipe, so `code/transition.asm`

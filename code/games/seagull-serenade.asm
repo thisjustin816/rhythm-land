@@ -49,10 +49,16 @@ xGameSetupSeagullSerenade::
     ld      bc, xBackgroundTiles8800.end - xBackgroundTiles8800
     rst     LCDMemcopy
     
-    ; Load background map
+    ; Load the clouds that start off the right side of the screen
+    ; This copies as many columns as the screen has, which wraps around to
+    ; the left side of the next row, so it has to come before the rest
     ASSERT BANK(xMap) == BANK(@)
-    ASSERT xMap == xBackgroundTiles8800.end
-    ; de = xMap
+    ld      de, xMap.clouds
+    ld      hl, _SCRN0 + SCRN_X_B
+    ld      c, CLOUD_HEIGHT
+    call    LCDMemcopyMap
+    ; Load background map
+    ld      de, xMap
     ld      hl, _SCRN0
     ld      c, SCRN_Y_B
     call    LCDMemcopyMap
@@ -105,11 +111,33 @@ xBackgroundTiles8800:
 .end
 
 xMap:
-    INCBIN "res/seagull-serenade/background.bg.tilemap"
+    INCBIN "res/seagull-serenade/background.bg.tilemap", 0, SCRN_Y_B * SCRN_X_B
+.clouds
+    INCBIN "res/seagull-serenade/background.bg.tilemap", SCRN_Y_B * SCRN_X_B
+    ASSERT @ - .clouds == CLOUD_HEIGHT * SCRN_X_B
+
+SECTION "Seagull Serenade Game Extra LYC Interrupt Handler", ROM0
+
+LYCHandlerSeagullSerenade::
+.waitHBlank
+    ldh     a, [rSTAT]
+    ASSERT STATF_HBL == 0
+    and     a, STAT_MODE_MASK
+    jr      nz, .waitHBlank
+    
+    ; Only the clouds scroll
+    ; a = 0
+    ldh     [rSCX], a
+    ret
 
 SECTION "Seagull Serenade Game Loop", ROMX
 
 xGameSeagullSerenade::
+    ; Set up extra LYC interrupts
+    ld      a, LYCTable.seagullSerenade - LYCTable
+    ldh     [hLYCResetIndex], a
+    
+.loop
     rst     WaitVBlank
     
     ldh     a, [hTransitionState]
@@ -122,7 +150,7 @@ xGameSeagullSerenade::
     ldh     a, [hTransitionState]
     ASSERT TRANSITION_STATE_OFF == 0
     and     a, a
-    jr      nz, xGameSeagullSerenade
+    jp      nz, .loop
     
     ; Start music
     ld      c, BANK(Inst_SeagullSerenade)
@@ -131,9 +159,20 @@ xGameSeagullSerenade::
     ld      c, BANK(Music_SeagullSerenade)
     ld      de, Music_SeagullSerenade
     call    Music_Play
-    jr      xGameSeagullSerenade
+    jp      .loop
 
 .noTransition
+    ; Scroll the clouds
+    ldh     a, [hFrameCounter]
+    ASSERT CLOUD_DELAY & (CLOUD_DELAY - 1) == 0
+    and     a, CLOUD_DELAY - 1
+    jr      nz, .noScroll
+    ldh     a, [hSCX]
+    ASSERT CLOUD_SPEED & 1 == 0
+    add     a, CLOUD_SPEED
+    ldh     [hSCX], a
+.noScroll
+    
     ; Left and Right perform the same action -> combine them into the
     ; Left bit
     ldh     a, [hNewKeys]
@@ -181,16 +220,16 @@ xGameSeagullSerenade::
     ld      a, [wMusicPlayState]
     ASSERT MUSIC_STATE_STOPPED == 0
     and     a, a
-    jr      nz, xGameSeagullSerenade
+    jp      nz, .loop
     ldh     a, [hEndDelay]
     dec     a
     ldh     [hEndDelay], a
-    jr      nz, xGameSeagullSerenade
+    jp      nz, .loop
     
     ; Game is over -> go to the overall rating screen
     ld      a, SCREEN_RATING
     call    TransitionStart
-    jr      xGameSeagullSerenade
+    jp      .loop
 
 .squawk
     ldh     a, [hSquawkIndex]

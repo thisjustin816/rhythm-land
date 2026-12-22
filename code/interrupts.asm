@@ -78,6 +78,10 @@ VBlankHandler:
     push    de
     ld      de, wActorTileBuffer
     
+    ; A lot of tiles take longer than VBlank, so let LYC interrupts happen
+    ; They return with enough time for the copy below
+    ei
+    
     ; Copy the tiles to VRAM
     ; de = source
     ; hl = destination
