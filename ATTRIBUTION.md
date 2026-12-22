@@ -42,14 +42,3 @@ It is licensed under [the zlib License][libbet-license].
 [libbet]: https://github.com/pinobatch/libbet/tree/41ba11276a616a89975902d625e94f6ce5feb484
 [libbet-license]: https://github.com/pinobatch/libbet/blob/41ba11276a616a89975902d625e94f6ce5feb484/LICENSE
 [bcd]: https://github.com/pinobatch/libbet/blob/41ba11276a616a89975902d625e94f6ce5feb484/src/bcd.z80#L51-L95
-
-## `Multiply`
-Found in [code/utils.asm](/code/utils.asm). From *µCity*'s
-[source/engine/utils.asm][mul], originally called `mul_u8u8u16`.
-
-Original code from Antonio Niño Díaz's [*µCity*][ucity].
-It is licensed under [version 3 of the GNU General Public License][ucity-license].
-
-[ucity]: https://github.com/AntonioND/ucity/tree/15be184b26b337110e1ec2998cd42f134f00f281
-[ucity-license]: https://github.com/AntonioND/ucity/blob/15be184b26b337110e1ec2998cd42f134f00f281/gpl-3.0.txt
-[mul]: https://github.com/AntonioND/ucity/blob/15be184b26b337110e1ec2998cd42f134f00f281/source/engine/utils.asm#L137-L161
