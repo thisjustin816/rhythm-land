@@ -1,7 +1,6 @@
 INCLUDE "constants/SoundSystemNotes.inc"
 
-; A faster, fuller take on the Great theme: it starts from the same C-D-C-F
-; tune and plays on the same instruments
+; Plays on the Great theme's instruments
 
 ; Commands
 DEF NOTE EQU $01        ; Note, instrument
@@ -30,266 +29,189 @@ SECTION "Perfect Theme Intro", ROMX
 PATTERN_PerfectIntro:
     DB SPEED, 7
     ; Bar 1
-    DB NOTE, C_5, LEAD
-    DB NOTE, A_4, HARMONY
-    DB NOTE, F_3, BASS
-    DB DRUM, SNARE
-    DB ROWS_2
-    DB NOTE, C_5, LEAD
-    DB NOTE, A_4, HARMONY
-    DB NOTE, F_3, BASS
-    DB DRUM, SNARE
-    DB ROWS_1
-    DB NOTE, C_5, LEAD
-    DB NOTE, A_4, HARMONY
-    DB NOTE, F_3, BASS
-    DB DRUM, SNARE
-    DB ROWS_1
-    DB NOTE, F_5, LEAD
-    DB NOTE, C_5, HARMONY
-    DB NOTE, F_3, BASS
-    DB DRUM, KICK
-    DB ROWS_4
-    DB NOTE, D_5, LEAD
-    DB NOTE, A#4, HARMONY
-    DB NOTE, A#3, BASS
-    DB DRUM, KICK
-    DB ROWS_2
-    DB NOTE, F_5, LEAD
+    DB NOTE, G_5, LEAD
     DB NOTE, D_5, HARMONY
-    DB NOTE, A#3, BASS
-    DB DRUM, KICK
+    DB NOTE, G_3, BASS
+    DB DRUM, SNARE
     DB ROWS_2
     DB NOTE, G_5, LEAD
-    DB NOTE, E_5, HARMONY
-    DB NOTE, C_3, BASS
+    DB NOTE, D_5, HARMONY
+    DB NOTE, G_3, BASS
     DB DRUM, SNARE
     DB ROWS_1
+    DB NOTE, A_5, LEAD
+    DB NOTE, D_5, HARMONY
+    DB NOTE, G_3, BASS
     DB DRUM, SNARE
     DB ROWS_1
-    DB NOTE, C_4, BASS
+    DB NOTE, B_5, LEAD
+    DB NOTE, G_5, HARMONY
+    DB NOTE, G_3, BASS
     DB DRUM, SNARE
-    DB ROWS_1
+    DB ROWS_2
+    DB NOTE, D_6, LEAD
+    DB NOTE, B_5, HARMONY
+    DB NOTE, G_3, BASS
     DB DRUM, SNARE
-    DB WAIT, 6
+    DB WAIT, 13
     DB END_PATTERN
 
 SECTION "Perfect Theme A", ROMX
 
 PATTERN_PerfectA:
     ; Bar 1
-    DB NOTE, C_5, LEAD
-    DB NOTE, A_4, HARMONY
-    DB NOTE, F_3, BASS
-    DB DRUM, KICK
-    DB ROWS_1
-    DB DRUM, HAT
-    DB ROWS_1
-    DB NOTE, D_5, LEAD
-    DB NOTE, A_4, HARMONY
-    DB DRUM, KICK
-    DB ROWS_1
-    DB NOTE, F_3, BASS
-    DB DRUM, HAT
-    DB ROWS_1
-    DB NOTE, C_5, LEAD
-    DB NOTE, A_4, HARMONY
-    DB DRUM, SNARE
-    DB ROWS_1
-    DB DRUM, HAT
-    DB ROWS_1
-    DB NOTE, F_5, LEAD
+    DB NOTE, E_5, LEAD
     DB NOTE, C_5, HARMONY
-    DB NOTE, F_4, BASS
-    DB DRUM, KICK
-    DB ROWS_1
-    DB DRUM, HAT
-    DB ROWS_1
     DB NOTE, C_4, BASS
     DB DRUM, KICK
-    DB ROWS_1
+    DB ROWS_2
+    DB NOTE, C_5, BASS
     DB DRUM, HAT
     DB ROWS_1
-    DB NOTE, A_5, LEAD
-    DB NOTE, F_5, HARMONY
-    DB NOTE, F_3, BASS
-    DB DRUM, KICK
-    DB ROWS_1
-    DB NOTE, F_3, BASS
-    DB DRUM, HAT
-    DB ROWS_1
-    DB NOTE, G_5, LEAD
-    DB NOTE, C_5, HARMONY
-    DB DRUM, SNARE
-    DB ROWS_1
-    DB DRUM, HAT
-    DB ROWS_1
-    DB NOTE, F_5, LEAD
-    DB NOTE, C_5, HARMONY
-    DB NOTE, F_4, BASS
-    DB DRUM, KICK
-    DB ROWS_1
-    DB DRUM, HAT
-    DB ROWS_1
-    ; Bar 2
-    DB NOTE, D_5, LEAD
-    DB NOTE, A#4, HARMONY
-    DB NOTE, A#3, BASS
-    DB DRUM, KICK
-    DB ROWS_1
-    DB DRUM, HAT
-    DB ROWS_1
-    DB DRUM, KICK
-    DB ROWS_1
-    DB NOTE, F_5, LEAD
-    DB NOTE, D_5, HARMONY
-    DB NOTE, A#3, BASS
-    DB DRUM, HAT
-    DB ROWS_1
-    DB DRUM, SNARE
-    DB ROWS_1
-    DB DRUM, HAT
-    DB ROWS_1
-    DB NOTE, A#5, LEAD
-    DB NOTE, F_5, HARMONY
-    DB NOTE, A#4, BASS
-    DB DRUM, KICK
-    DB ROWS_1
-    DB DRUM, HAT
-    DB ROWS_1
-    DB NOTE, F_3, BASS
-    DB DRUM, KICK
-    DB ROWS_1
-    DB DRUM, HAT
-    DB ROWS_1
-    DB NOTE, A_5, LEAD
-    DB NOTE, F_5, HARMONY
-    DB NOTE, A#3, BASS
-    DB DRUM, KICK
-    DB ROWS_1
-    DB NOTE, A#3, BASS
-    DB DRUM, HAT
-    DB ROWS_1
-    DB NOTE, G_5, LEAD
-    DB NOTE, D_5, HARMONY
-    DB DRUM, SNARE
-    DB ROWS_1
-    DB DRUM, HAT
-    DB ROWS_1
-    DB NOTE, F_5, LEAD
-    DB NOTE, D_5, HARMONY
-    DB NOTE, A#4, BASS
-    DB DRUM, KICK
-    DB ROWS_1
-    DB DRUM, HAT
-    DB ROWS_1
-    ; Bar 3
     DB NOTE, G_5, LEAD
     DB NOTE, E_5, HARMONY
-    DB NOTE, C_3, BASS
-    DB DRUM, KICK
     DB ROWS_1
+    DB NOTE, G_3, BASS
+    DB DRUM, SNARE
+    DB ROWS_2
+    DB NOTE, C_6, LEAD
+    DB NOTE, G_5, HARMONY
+    DB NOTE, C_5, BASS
     DB DRUM, HAT
-    DB ROWS_1
+    DB ROWS_2
+    DB NOTE, C_4, BASS
     DB DRUM, KICK
+    DB ROWS_2
+    DB NOTE, B_5, LEAD
+    DB NOTE, G_5, HARMONY
+    DB NOTE, C_5, BASS
+    DB DRUM, KICK
+    DB ROWS_2
+    DB NOTE, A_5, LEAD
+    DB NOTE, E_5, HARMONY
+    DB NOTE, E_3, BASS
+    DB DRUM, SNARE
+    DB ROWS_2
+    DB NOTE, G_5, LEAD
+    DB NOTE, E_5, HARMONY
+    DB NOTE, G_3, BASS
+    DB DRUM, HAT
+    DB ROWS_2
+    ; Bar 2
+    DB NOTE, A_5, LEAD
+    DB NOTE, E_5, HARMONY
+    DB NOTE, A_3, BASS
+    DB DRUM, KICK
+    DB ROWS_2
+    DB NOTE, A_4, BASS
+    DB DRUM, HAT
     DB ROWS_1
     DB NOTE, E_5, LEAD
     DB NOTE, C_5, HARMONY
-    DB NOTE, C_3, BASS
-    DB DRUM, HAT
     DB ROWS_1
+    DB NOTE, E_3, BASS
     DB DRUM, SNARE
-    DB ROWS_1
-    DB DRUM, HAT
-    DB ROWS_1
+    DB ROWS_2
     DB NOTE, C_5, LEAD
-    DB NOTE, G_4, HARMONY
-    DB NOTE, C_4, BASS
+    DB NOTE, A_4, HARMONY
+    DB NOTE, A_4, BASS
+    DB DRUM, HAT
+    DB ROWS_2
+    DB NOTE, A_3, BASS
     DB DRUM, KICK
-    DB ROWS_1
+    DB ROWS_2
+    DB NOTE, D_5, LEAD
+    DB NOTE, A_4, HARMONY
+    DB NOTE, A_4, BASS
+    DB DRUM, KICK
+    DB ROWS_2
+    DB NOTE, E_5, LEAD
+    DB NOTE, C_5, HARMONY
+    DB NOTE, C_4, BASS
+    DB DRUM, SNARE
+    DB ROWS_2
+    DB NOTE, G_5, LEAD
+    DB NOTE, E_5, HARMONY
+    DB NOTE, E_3, BASS
+    DB DRUM, HAT
+    DB ROWS_2
+    ; Bar 3
+    DB NOTE, F_5, LEAD
+    DB NOTE, C_5, HARMONY
+    DB NOTE, F_3, BASS
+    DB DRUM, KICK
+    DB ROWS_2
+    DB NOTE, F_4, BASS
     DB DRUM, HAT
     DB ROWS_1
-    DB NOTE, D_5, LEAD
-    DB NOTE, G_4, HARMONY
+    DB NOTE, A_5, LEAD
+    DB NOTE, F_5, HARMONY
+    DB ROWS_1
+    DB NOTE, C_4, BASS
+    DB DRUM, SNARE
+    DB ROWS_2
+    DB NOTE, C_6, LEAD
+    DB NOTE, A_5, HARMONY
+    DB NOTE, F_4, BASS
+    DB DRUM, HAT
+    DB ROWS_2
+    DB NOTE, F_3, BASS
+    DB DRUM, KICK
+    DB ROWS_2
+    DB NOTE, D_6, LEAD
+    DB NOTE, A_5, HARMONY
+    DB NOTE, F_4, BASS
+    DB DRUM, KICK
+    DB ROWS_2
+    DB NOTE, C_6, LEAD
+    DB NOTE, A_5, HARMONY
+    DB NOTE, A_3, BASS
+    DB DRUM, SNARE
+    DB ROWS_2
+    DB NOTE, A_5, LEAD
+    DB NOTE, F_5, HARMONY
+    DB NOTE, C_4, BASS
+    DB DRUM, HAT
+    DB ROWS_2
+    ; Bar 4
+    DB NOTE, B_5, LEAD
+    DB NOTE, G_5, HARMONY
     DB NOTE, G_3, BASS
     DB DRUM, KICK
-    DB ROWS_1
+    DB ROWS_2
+    DB NOTE, G_4, BASS
     DB DRUM, HAT
-    DB ROWS_1
-    DB NOTE, E_5, LEAD
-    DB NOTE, C_5, HARMONY
-    DB NOTE, C_3, BASS
-    DB DRUM, KICK
-    DB ROWS_1
-    DB NOTE, C_3, BASS
-    DB DRUM, HAT
-    DB ROWS_1
-    DB NOTE, F_5, LEAD
-    DB NOTE, C_5, HARMONY
-    DB DRUM, SNARE
-    DB ROWS_1
-    DB DRUM, HAT
-    DB ROWS_1
+    DB ROWS_2
     DB NOTE, G_5, LEAD
-    DB NOTE, E_5, HARMONY
-    DB NOTE, C_4, BASS
-    DB DRUM, KICK
-    DB ROWS_1
-    DB DRUM, HAT
-    DB ROWS_1
-    ; Bar 4
+    DB NOTE, D_5, HARMONY
+    DB NOTE, D_4, BASS
+    DB DRUM, SNARE
+    DB ROWS_2
     DB NOTE, A_5, LEAD
-    DB NOTE, F_5, HARMONY
-    DB NOTE, F_3, BASS
+    DB NOTE, D_5, HARMONY
+    DB NOTE, G_4, BASS
+    DB DRUM, HAT
+    DB ROWS_2
+    DB NOTE, B_5, LEAD
+    DB NOTE, G_5, HARMONY
+    DB NOTE, G_3, BASS
+    DB DRUM, KICK
+    DB ROWS_2
+    DB NOTE, G_4, BASS
     DB DRUM, KICK
     DB ROWS_1
-    DB DRUM, HAT
+    DB NOTE, D_6, LEAD
+    DB NOTE, B_5, HARMONY
     DB ROWS_1
-    DB DRUM, KICK
-    DB ROWS_1
-    DB NOTE, G_5, LEAD
-    DB NOTE, C_5, HARMONY
-    DB NOTE, F_3, BASS
-    DB DRUM, HAT
-    DB ROWS_1
+    DB NOTE, B_3, BASS
+    DB DRUM, SNARE
+    DB ROWS_2
+    DB NOTE, B_5, LEAD
+    DB NOTE, G_5, HARMONY
+    DB NOTE, D_4, BASS
     DB DRUM, SNARE
     DB ROWS_1
-    DB DRUM, HAT
-    DB ROWS_1
-    DB NOTE, F_5, LEAD
-    DB NOTE, C_5, HARMONY
-    DB NOTE, F_4, BASS
-    DB DRUM, KICK
-    DB ROWS_1
-    DB DRUM, HAT
-    DB ROWS_1
-    DB NOTE, C_4, BASS
-    DB DRUM, KICK
-    DB ROWS_1
-    DB DRUM, HAT
-    DB ROWS_1
-    DB NOTE, C_5, LEAD
-    DB NOTE, A_4, HARMONY
-    DB NOTE, F_3, BASS
-    DB DRUM, KICK
-    DB ROWS_1
-    DB NOTE, F_3, BASS
-    DB DRUM, HAT
-    DB ROWS_1
-    DB NOTE, F_5, LEAD
-    DB NOTE, C_5, HARMONY
     DB DRUM, SNARE
-    DB ROWS_1
-    DB NOTE, F_5, LEAD
-    DB NOTE, C_5, HARMONY
-    DB DRUM, HAT
-    DB ROWS_1
-    DB NOTE, A_5, LEAD
-    DB NOTE, F_5, HARMONY
-    DB NOTE, F_4, BASS
-    DB DRUM, KICK
-    DB ROWS_1
-    DB DRUM, HAT
     DB WAIT, 6
     DB END_PATTERN
 
@@ -297,218 +219,163 @@ SECTION "Perfect Theme B", ROMX
 
 PATTERN_PerfectB:
     ; Bar 1
-    DB NOTE, D_5, LEAD
-    DB NOTE, A_4, HARMONY
-    DB NOTE, D_3, BASS
-    DB DRUM, KICK
-    DB ROWS_1
-    DB DRUM, HAT
-    DB ROWS_1
-    DB NOTE, E_5, LEAD
-    DB NOTE, A_4, HARMONY
-    DB DRUM, KICK
-    DB ROWS_1
-    DB NOTE, D_3, BASS
-    DB DRUM, HAT
-    DB ROWS_1
-    DB NOTE, F_5, LEAD
-    DB NOTE, D_5, HARMONY
-    DB DRUM, SNARE
-    DB ROWS_1
-    DB DRUM, HAT
-    DB ROWS_1
-    DB NOTE, A_5, LEAD
-    DB NOTE, F_5, HARMONY
-    DB NOTE, D_4, BASS
-    DB DRUM, KICK
-    DB ROWS_1
-    DB DRUM, HAT
-    DB ROWS_1
-    DB NOTE, A_3, BASS
-    DB DRUM, KICK
-    DB ROWS_1
-    DB DRUM, HAT
-    DB ROWS_1
-    DB NOTE, G_5, LEAD
-    DB NOTE, D_5, HARMONY
-    DB NOTE, D_3, BASS
-    DB DRUM, KICK
-    DB ROWS_1
-    DB NOTE, D_3, BASS
-    DB DRUM, HAT
-    DB ROWS_1
-    DB NOTE, F_5, LEAD
-    DB NOTE, D_5, HARMONY
-    DB DRUM, SNARE
-    DB ROWS_1
-    DB DRUM, HAT
-    DB ROWS_1
-    DB NOTE, E_5, LEAD
-    DB NOTE, A_4, HARMONY
-    DB NOTE, D_4, BASS
-    DB DRUM, KICK
-    DB ROWS_1
-    DB DRUM, HAT
-    DB ROWS_1
-    ; Bar 2
-    DB NOTE, F_5, LEAD
-    DB NOTE, D_5, HARMONY
-    DB NOTE, A#3, BASS
-    DB DRUM, KICK
-    DB ROWS_1
-    DB DRUM, HAT
-    DB ROWS_1
-    DB DRUM, KICK
-    DB ROWS_1
-    DB NOTE, D_5, LEAD
-    DB NOTE, A#4, HARMONY
-    DB NOTE, A#3, BASS
-    DB DRUM, HAT
-    DB ROWS_1
-    DB DRUM, SNARE
-    DB ROWS_1
-    DB DRUM, HAT
-    DB ROWS_1
-    DB NOTE, A#4, LEAD
-    DB NOTE, F_4, HARMONY
-    DB NOTE, A#4, BASS
-    DB DRUM, KICK
-    DB ROWS_1
-    DB DRUM, HAT
-    DB ROWS_1
-    DB NOTE, C_5, LEAD
-    DB NOTE, F_4, HARMONY
-    DB NOTE, F_3, BASS
-    DB DRUM, KICK
-    DB ROWS_1
-    DB DRUM, HAT
-    DB ROWS_1
-    DB NOTE, D_5, LEAD
-    DB NOTE, A#4, HARMONY
-    DB NOTE, A#3, BASS
-    DB DRUM, KICK
-    DB ROWS_1
-    DB NOTE, A#3, BASS
-    DB DRUM, HAT
-    DB ROWS_1
-    DB NOTE, F_5, LEAD
-    DB NOTE, D_5, HARMONY
-    DB DRUM, SNARE
-    DB ROWS_1
-    DB DRUM, HAT
-    DB ROWS_1
-    DB NOTE, G_5, LEAD
-    DB NOTE, D_5, HARMONY
-    DB NOTE, A#4, BASS
-    DB DRUM, KICK
-    DB ROWS_1
-    DB DRUM, HAT
-    DB ROWS_1
-    ; Bar 3
-    DB NOTE, E_5, LEAD
-    DB NOTE, C_5, HARMONY
-    DB NOTE, C_3, BASS
-    DB DRUM, KICK
-    DB ROWS_1
-    DB DRUM, HAT
-    DB ROWS_1
-    DB DRUM, KICK
-    DB ROWS_1
-    DB NOTE, G_5, LEAD
-    DB NOTE, E_5, HARMONY
-    DB NOTE, C_3, BASS
-    DB DRUM, HAT
-    DB ROWS_1
-    DB DRUM, SNARE
-    DB ROWS_1
-    DB DRUM, HAT
-    DB ROWS_1
     DB NOTE, C_6, LEAD
     DB NOTE, G_5, HARMONY
     DB NOTE, C_4, BASS
     DB DRUM, KICK
-    DB ROWS_1
+    DB ROWS_2
+    DB NOTE, C_5, BASS
     DB DRUM, HAT
+    DB ROWS_1
+    DB NOTE, G_5, LEAD
+    DB NOTE, E_5, HARMONY
     DB ROWS_1
     DB NOTE, G_3, BASS
-    DB DRUM, KICK
-    DB ROWS_1
-    DB DRUM, HAT
-    DB ROWS_1
-    DB NOTE, A#5, LEAD
-    DB NOTE, G_5, HARMONY
-    DB NOTE, C_3, BASS
-    DB DRUM, KICK
-    DB ROWS_1
-    DB NOTE, C_3, BASS
-    DB DRUM, HAT
-    DB ROWS_1
-    DB NOTE, A_5, LEAD
-    DB NOTE, E_5, HARMONY
     DB DRUM, SNARE
-    DB ROWS_1
+    DB ROWS_2
+    DB NOTE, E_5, LEAD
+    DB NOTE, C_5, HARMONY
+    DB NOTE, C_5, BASS
     DB DRUM, HAT
-    DB ROWS_1
+    DB ROWS_2
     DB NOTE, G_5, LEAD
     DB NOTE, E_5, HARMONY
     DB NOTE, C_4, BASS
     DB DRUM, KICK
-    DB ROWS_1
-    DB DRUM, HAT
-    DB ROWS_1
-    ; Bar 4
-    DB NOTE, F_5, LEAD
-    DB NOTE, C_5, HARMONY
-    DB NOTE, F_3, BASS
-    DB DRUM, KICK
-    DB ROWS_1
-    DB DRUM, HAT
-    DB ROWS_1
-    DB NOTE, C_5, LEAD
-    DB NOTE, A_4, HARMONY
-    DB NOTE, C_3, BASS
-    DB DRUM, KICK
-    DB ROWS_1
-    DB NOTE, C_5, LEAD
-    DB NOTE, A_4, HARMONY
-    DB NOTE, C_3, BASS
-    DB DRUM, HAT
-    DB ROWS_1
-    DB NOTE, F_5, LEAD
-    DB NOTE, C_5, HARMONY
-    DB NOTE, F_3, BASS
-    DB DRUM, SNARE
-    DB ROWS_1
-    DB DRUM, HAT
-    DB ROWS_1
-    DB DRUM, KICK
-    DB ROWS_1
-    DB DRUM, HAT
-    DB ROWS_1
+    DB ROWS_2
     DB NOTE, C_6, LEAD
     DB NOTE, G_5, HARMONY
-    DB NOTE, C_3, BASS
+    DB NOTE, C_5, BASS
     DB DRUM, KICK
-    DB ROWS_1
+    DB ROWS_2
+    DB NOTE, D_6, LEAD
+    DB NOTE, G_5, HARMONY
+    DB NOTE, E_3, BASS
+    DB DRUM, SNARE
+    DB ROWS_2
+    DB NOTE, E_6, LEAD
+    DB NOTE, C_6, HARMONY
+    DB NOTE, G_3, BASS
+    DB DRUM, HAT
+    DB ROWS_2
+    ; Bar 2
+    DB NOTE, E_6, LEAD
+    DB NOTE, B_5, HARMONY
+    DB NOTE, E_3, BASS
+    DB DRUM, KICK
+    DB ROWS_2
+    DB NOTE, E_4, BASS
     DB DRUM, HAT
     DB ROWS_1
-    DB NOTE, C_3, BASS
+    DB NOTE, D_6, LEAD
+    DB NOTE, B_5, HARMONY
+    DB ROWS_1
+    DB NOTE, B_3, BASS
+    DB DRUM, SNARE
+    DB ROWS_2
+    DB NOTE, B_5, LEAD
+    DB NOTE, G#5, HARMONY
+    DB NOTE, E_4, BASS
+    DB DRUM, HAT
+    DB ROWS_2
+    DB NOTE, C_6, LEAD
+    DB NOTE, A_5, HARMONY
+    DB NOTE, A_3, BASS
+    DB DRUM, KICK
+    DB ROWS_2
+    DB NOTE, A_4, BASS
     DB DRUM, KICK
     DB ROWS_1
     DB NOTE, A_5, LEAD
     DB NOTE, E_5, HARMONY
+    DB ROWS_1
+    DB NOTE, C_6, LEAD
+    DB NOTE, A_5, HARMONY
+    DB NOTE, C_4, BASS
+    DB DRUM, SNARE
+    DB ROWS_2
+    DB NOTE, B_5, LEAD
+    DB NOTE, E_5, HARMONY
+    DB NOTE, E_3, BASS
+    DB DRUM, HAT
+    DB ROWS_2
+    ; Bar 3
+    DB NOTE, D_6, LEAD
+    DB NOTE, A_5, HARMONY
+    DB NOTE, D_4, BASS
+    DB DRUM, KICK
+    DB ROWS_2
+    DB NOTE, C_6, LEAD
+    DB NOTE, A_5, HARMONY
+    DB NOTE, D_5, BASS
+    DB DRUM, HAT
+    DB ROWS_2
+    DB NOTE, A_5, LEAD
+    DB NOTE, F_5, HARMONY
+    DB NOTE, A_3, BASS
+    DB DRUM, SNARE
+    DB ROWS_2
+    DB NOTE, F_5, LEAD
+    DB NOTE, D_5, HARMONY
+    DB NOTE, D_5, BASS
+    DB DRUM, HAT
+    DB ROWS_2
+    DB NOTE, G_5, LEAD
+    DB NOTE, D_5, HARMONY
+    DB NOTE, G_3, BASS
+    DB DRUM, KICK
+    DB ROWS_2
+    DB NOTE, A_5, LEAD
+    DB NOTE, D_5, HARMONY
+    DB NOTE, G_4, BASS
+    DB DRUM, KICK
+    DB ROWS_2
+    DB NOTE, B_5, LEAD
+    DB NOTE, G_5, HARMONY
+    DB NOTE, B_3, BASS
+    DB DRUM, SNARE
+    DB ROWS_2
+    DB NOTE, D_6, LEAD
+    DB NOTE, B_5, HARMONY
+    DB NOTE, D_4, BASS
+    DB DRUM, HAT
+    DB ROWS_2
+    ; Bar 4
+    DB NOTE, C_6, LEAD
+    DB NOTE, G_5, HARMONY
+    DB NOTE, C_4, BASS
+    DB DRUM, KICK
+    DB ROWS_2
     DB DRUM, HAT
     DB ROWS_1
+    DB NOTE, C_6, LEAD
+    DB NOTE, G_5, HARMONY
+    DB DRUM, SNARE
+    DB ROWS_1
+    DB NOTE, C_6, LEAD
+    DB NOTE, G_5, HARMONY
+    DB NOTE, C_4, BASS
+    DB DRUM, SNARE
+    DB ROWS_2
+    DB DRUM, HAT
+    DB ROWS_2
     DB NOTE, G_5, LEAD
     DB NOTE, E_5, HARMONY
-    DB NOTE, D_3, BASS
+    DB NOTE, C_4, BASS
+    DB DRUM, KICK
+    DB ROWS_2
+    DB NOTE, C_6, LEAD
+    DB NOTE, G_5, HARMONY
+    DB NOTE, G_3, BASS
+    DB DRUM, KICK
+    DB ROWS_2
+    DB NOTE, G_3, BASS
     DB DRUM, SNARE
     DB ROWS_1
     DB DRUM, SNARE
     DB ROWS_1
-    DB NOTE, E_5, LEAD
-    DB NOTE, C_5, HARMONY
-    DB NOTE, E_3, BASS
+    DB NOTE, D_5, LEAD
+    DB NOTE, G_4, HARMONY
     DB DRUM, SNARE
     DB ROWS_1
     DB DRUM, SNARE
