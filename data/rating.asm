@@ -19,9 +19,7 @@ RatingThemeTable::
     full_pointer Inst_Bad, Music_Bad
     full_pointer Inst_OK, Music_OK
     full_pointer Inst_Great, Music_Great
-    ; TODO: Make Perfect theme
-    ; full_pointer Inst_Perfect, Music_Perfect
-    full_pointer Inst_Great, Music_Great
+    full_pointer Inst_Great, Music_Perfect
 .end::
 
 SECTION "Rating Screen Bad Tiles", ROMX

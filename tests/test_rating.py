@@ -134,6 +134,36 @@ class Arithmetic(unittest.TestCase):
                         cases.append((total, bad, ok, perfect))
         self.check(cases)
 
+    def test_themes(self):
+        """Each rating plays its own theme, and Perfect's goes back to its loop."""
+        played = []
+
+        def on_play():
+            registers = self.game.pb.register_file
+            played.append((registers.C, registers.D << 8 | registers.E))
+
+        self.game.hook("Music_Play", on_play)
+        for want, name in enumerate(NAMES):
+            hit = {BAD: 60, OK: 85, GREAT: 95, PERFECT: 100}[want]
+            with self.subTest(rating=name):
+                self.assertEqual(self.rate(100, 0, 0, hit), want)
+                played.clear()
+                self.game.wait(lambda: played, limit=2000, what="theme")
+                self.assertEqual(played, [self.game.symbols[f"Music_{name}"]])
+
+        orders = []
+
+        def on_frame(game):
+            order = game.read16("wMusicOrderPtr") - game.address("Music_Perfect")
+            if not orders or orders[-1] != order:
+                orders.append(order)
+
+        for _ in range(3000):
+            self.game.tick()
+            on_frame(self.game)
+        # Intro, then A, B and the jump back. The pointer is one entry ahead.
+        self.assertEqual(orders[:6], [4, 8, 12, 16, 8, 12])
+
 
 class Play(unittest.TestCase):
     def play(self, number, plan):

@@ -168,8 +168,9 @@ xGameSeagullSerenade::
     ldh     [hSquawkIndex], a
     add     a, LOW(xSquawkNoteTable)
     ld      l, a
-    ASSERT HIGH(xSquawkNoteTable.end - 1) == HIGH(xSquawkNoteTable)
-    ld      h, HIGH(xSquawkNoteTable)
+    adc     a, HIGH(xSquawkNoteTable)
+    sub     a, l
+    ld      h, a
     
     ld      b, SFX_SEAGULL_SQUAWK
     ld      c, [hl] ; c = note

@@ -6,6 +6,7 @@ SongDataTable::
     DW BadData
     DW OKData
     DW GreatData
+    DW PerfectData
     DW SkaterDudeData
     DW PancakeData
     DW BattleshipData
@@ -37,6 +38,11 @@ GreatData:
     DW Inst_Great
     DB BANK(Music_Great)
     DW Music_Great
+PerfectData:
+    DB BANK(Inst_Great)
+    DW Inst_Great
+    DB BANK(Music_Perfect)
+    DW Music_Perfect
 SkaterDudeData:
     DB BANK(Inst_SkaterDude)
     DW Inst_SkaterDude
@@ -66,6 +72,7 @@ SongTitleTable::
     DW BadString
     DW OKString
     DW GreatString
+    DW PerfectString
     DW SkaterDudeString
     DW PancakeString
     DW BattleshipString
@@ -81,6 +88,8 @@ OKString:
     DB "         OK         ",0
 GreatString:
     DB "       Great        ",0
+PerfectString:
+    DB "      Perfect       ",0
 SkaterDudeString:
     DB "    Skater Dude     ",0
 PancakeString:
