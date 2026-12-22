@@ -26,7 +26,7 @@ DEF BATTLESHIP_START_SPEED EQU -1.0f
 ; explosion can finish, and then drops back off the bottom of the screen
 DEF BATTLESHIP_END_DELAY EQU 30
 ; Number of frames between each increase in speed, a power of 2
-DEF BATTLESHIP_SAIL_OFF_ACCELERATION EQU 16
+DEF BATTLESHIP_SAIL_OFF_ACCELERATION EQU 8
 ; Actor indexes, from the order they're created in
 DEF BATTLESHIP_CANNON_ACTOR EQU 0
 DEF BATTLESHIP_SHIP_ACTOR EQU 1
