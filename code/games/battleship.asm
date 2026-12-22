@@ -82,7 +82,7 @@ xGameSetupBattleship::
     call    ActorNew
     
     ; Delay after the music ends
-    ld      a, END_DELAY
+    ld      a, BATTLESHIP_END_DELAY
     ldh     [hEndDelay], a
     
     xor     a, a
@@ -92,12 +92,18 @@ xGameSetupBattleship::
     
     ld      a, BATTLESHIP_CUE_TIME
     ld      c, BANK(xHitTableBattleship)
+    ASSERT BANK(xHitTableBattleshipPractice) == BANK(xHitTableBattleship)
     ld      hl, xHitTableBattleship
+    ld      de, xHitTableBattleshipPractice
+    call    SelectPracticeData
     call    WarningInit
     
     ; Set up game data
     ld      c, BANK(xHitTableBattleship)
+    ASSERT BANK(xHitTableBattleshipPractice) == BANK(xHitTableBattleship)
     ld      hl, xHitTableBattleship
+    ld      de, xHitTableBattleshipPractice
+    call    SelectPracticeData
     jp      EngineInit
 
 xBackgroundTiles:
@@ -163,7 +169,10 @@ xGameBattleship::
     ld      de, Inst_Battleship
     call    Music_PrepareInst
     ld      c, BANK(Music_Battleship)
-    ld      de, Music_Battleship
+    ASSERT BANK(Music_BattleshipPractice) == BANK(Music_Battleship)
+    ld      hl, Music_Battleship
+    ld      de, Music_BattleshipPractice
+    call    SelectPracticeData
     call    Music_Play
     jr      xGameBattleship
 
@@ -183,6 +192,10 @@ xGameBattleship::
     call    EngineUpdate
     call    ActorsUpdate
     
+    ; The ship is on its way out once the end delay is over
+    ldh     a, [hEndDelay]
+    and     a, a
+    jr      z, .shipOk
     ; Stop the ship when it gets into place
     ld      a, [wActorYPosTable + BATTLESHIP_SHIP_ACTOR]
     cp      a, BATTLESHIP_SHIP_Y
@@ -210,6 +223,9 @@ xGameBattleship::
 .noBoat
     
     ; Check for shooting the cannon
+    ldh     a, [hEndDelay]
+    and     a, a
+    jr      z, .retShootRight
     ldh     a, [hNewKeys]
     bit     PADB_LEFT, a
     jp      nz, .shootLeft
@@ -230,13 +246,31 @@ xGameBattleship::
     ASSERT MUSIC_STATE_STOPPED == 0
     and     a, a
     jr      nz, .notOver
-    ld      hl, hEndDelay
+    ldh     a, [hEndDelay]
+    and     a, a
+    jr      z, .sailOff
+    dec     a
+    ldh     [hEndDelay], a
+    jr      .notOver
+    
+.sailOff
+    ; Sail up off the screen, faster and faster
+    ldh     a, [hFrameCounter]
+    and     a, BATTLESHIP_SAIL_OFF_ACCELERATION - 1
+    jr      nz, .sameSpeed
+    ld      hl, wActorYSpeedTable + BATTLESHIP_SHIP_ACTOR
     dec     [hl]
-    jr      nz, .notOver
+    ld      hl, wActorYSpeedTable + BATTLESHIP_CANNON_ACTOR
+    dec     [hl]
+.sameSpeed
+    ld      a, [wActorYPosTable + BATTLESHIP_SHIP_ACTOR]
+    cp      a, LOW(-BATTLESHIP_SHIP_HEIGHT)
+    jr      nc, .notOver    ; Partly above the top of the screen
+    cp      a, SCRN_Y
+    jr      c, .notOver     ; On the screen
     
     ; Game is over -> go to the overall rating screen
-    ld      a, SCREEN_RATING
-    call    TransitionStart
+    call    GameOver
     jp      xGameBattleship
 
 .notOver

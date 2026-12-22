@@ -200,6 +200,31 @@ class Ship(unittest.TestCase):
             # Both parts stop at the same time
             self.assertEqual(game.read("wActorYPosTable"), 127)
 
+    def test_sails_off_at_the_end(self):
+        for practice in (False, True):
+            with self.subTest(practice=practice), Game() as game:
+                game.to_game_select()
+                game.start_game(BATTLESHIP, practice)
+                stopped = lambda: game.read("wMusicPlayState") == 0
+                game.play(on_time, stop=stopped)
+                tops = []
+                game.hook("WaitVBlank", lambda: tops.append(tuple(
+                    game.pb.memory[game.address("wActorYPosTable") + actor]
+                    for actor in (1, 0))))
+                game.hook("TransitionStart", lambda: tops.append(None))
+                game.wait(lambda: None in tops, what="end")
+                tops = tops[:tops.index(None)]
+                ship = [top if top < 208 else top - 256 for top, _ in tops]
+                self.assertEqual(ship[:30], [96] * 30)
+                self.assertEqual(ship, sorted(ship, reverse=True))
+                self.assertLess(ship[-1], -48 + 5)
+                self.assertLess(len(ship), 140)
+                # The cannon stays on the ship
+                self.assertEqual({(cannon - top) % 256 for top, cannon in tops}, {31})
+                # Shots don't come from where the ship was
+                game.press("a", hold=1, after=1)
+                self.assertEqual(game.read("hHitBadCount"), 0)
+
 
 class Buttons(unittest.TestCase):
     def check_read_in_vblank(self, number):

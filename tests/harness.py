@@ -10,7 +10,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ROM = os.environ.get("RHYTHM_LAND_ROM", os.path.join(ROOT, "bin", "rhythm-land.gb"))
 
 SKATER_DUDE, PANCAKE, BATTLESHIP, SEAGULL_SERENADE = range(4)
-JUKEBOX, TITLE, GAME_SELECT, RATING = 5, 6, 7, 8
+JUKEBOX, TITLE, GAME_SELECT, RATING, HOW_TO = 5, 6, 7, 8, 9
 BAD, OK, GREAT, PERFECT = range(4)
 
 # The original game reads the buttons late in a frame that copied tiles, so it can
@@ -123,15 +123,28 @@ class Game:
         self.tick(30)
 
     def select(self, game):
-        """Move the game select cursor from the first game to `game`."""
+        """Move the game select cursor to `game`."""
+        # It starts on the last game that was played
+        while selection := self.read("hCurrentSelection"):
+            self.press("right" if selection == JUKEBOX
+                       else "left" if selection & 1 else "up")
         if game & 1:
             self.press("right")
         for _ in range(game // 2):
             self.press("down")
         assert self.read("hCurrentSelection") == game
 
-    def start_game(self, game):
+    def ready(self, game, practice=False):
+        """Get to where pressing A starts a game, from the game select screen."""
         self.select(game)
+        # The original game has no How to Play screen
+        if "hHowToGame" in self.symbols:
+            self.press("a")
+            self.wait_screen(HOW_TO)
+            self.press("left" if practice else "right")
+
+    def start_game(self, game, practice=False):
+        self.ready(game, practice)
         self.press("a")
         self.wait_screen(game)
 

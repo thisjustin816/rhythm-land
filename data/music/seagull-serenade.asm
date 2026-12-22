@@ -95,6 +95,13 @@ Music_SeagullSerenade::
     DW PATTERN_SeagullSerenade3, BANK(PATTERN_SeagullSerenade3)
     DW PATTERN_SeagullSerenadeLAST, BANK(PATTERN_SeagullSerenadeLAST)
 
+; Practice: only the introduction and one of each kind of phrase
+Music_SeagullSerenadePractice::
+    DW PATTERN_SeagullSerenade1, BANK(PATTERN_SeagullSerenade1)
+    DW PATTERN_SeagullSerenade0, BANK(PATTERN_SeagullSerenade0)
+    DW PATTERN_SeagullSerenade2, BANK(PATTERN_SeagullSerenade2)
+    DW PATTERN_SeagullSerenadeLAST, BANK(PATTERN_SeagullSerenadeLAST)
+
 ; Instruments
 
 SECTION "Seagull Serenade Theme Instruments", ROMX

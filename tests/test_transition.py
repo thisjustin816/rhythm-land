@@ -27,7 +27,7 @@ class Transition(unittest.TestCase):
     def check_wipe_in(self, number):
         with Game() as game:
             game.to_game_select()
-            game.select(number)
+            game.ready(number)
             game.press("a", after=0)
             game.wait(lambda: game.read("hTransitionState") == IN, what="wipe in")
             covered = self.black(game)
@@ -87,7 +87,7 @@ class Transition(unittest.TestCase):
                         stray.append((state, index, x, y))
 
             game.to_game_select()
-            game.select(number)
+            game.ready(number)
             game.on_frame = watch
             game.press("a", after=0)
             game.wait_screen(number)

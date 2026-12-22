@@ -12,6 +12,7 @@ ScreenTable::
     full_pointer ScreenTitle
     full_pointer ScreenGameSelect
     full_pointer ScreenRating
+    full_pointer xScreenHowTo
 .end::
 
 SECTION "Screen Setup Routine Table", ROM0, ALIGN[5]
@@ -26,6 +27,7 @@ ScreenSetupTable::
     full_pointer ScreenSetupTitle
     full_pointer ScreenSetupGameSelect
     full_pointer ScreenSetupRating
+    full_pointer xScreenSetupHowTo
 .end::
 
 SECTION "Extra LYC Interrupt Handler Table", ROM0, ALIGN[8]
@@ -39,4 +41,6 @@ LYCHandlerTable::
     DS 2
     DS 2
     DW LYCHandlerGameSelect
+    DS 2
+    DS 2
 .end::

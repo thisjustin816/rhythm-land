@@ -45,3 +45,25 @@ xHitTablePancake::
     ENDR
     
     DB HITS_END
+
+; The start of each of the theme's first two parts
+xHitTablePancakePractice::
+    DB PADF_A
+    
+    REDEF FIRST_HIT = 1
+    hit 24, PADF_A
+    hit 8, PADF_A
+    
+    hit 24, PADF_A
+    hit 8, PADF_A
+    
+    hit 20, PADF_A
+    hit 4, PADF_A
+    
+    hit 12, PADF_A
+    hit 4, PADF_A
+    
+    hit 16, PADF_A
+    hit 8, PADF_A
+    
+    DB HITS_END

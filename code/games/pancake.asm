@@ -77,12 +77,18 @@ xGameSetupPancake::
     
     ld      a, PANCAKE_WARNING_TIME
     ld      c, BANK(xHitTablePancake)
+    ASSERT BANK(xHitTablePancakePractice) == BANK(xHitTablePancake)
     ld      hl, xHitTablePancake
+    ld      de, xHitTablePancakePractice
+    call    SelectPracticeData
     call    WarningInit
     
     ; Set up game data
     ld      c, BANK(xHitTablePancake)
+    ASSERT BANK(xHitTablePancakePractice) == BANK(xHitTablePancake)
     ld      hl, xHitTablePancake
+    ld      de, xHitTablePancakePractice
+    call    SelectPracticeData
     jp      EngineInit
 
 xBackgroundTiles9000:
@@ -128,7 +134,10 @@ xGamePancake::
     ld      de, Inst_Pancake
     call    Music_PrepareInst
     ld      c, BANK(Music_Pancake)
-    ld      de, Music_Pancake
+    ASSERT BANK(Music_PancakePractice) == BANK(Music_Pancake)
+    ld      hl, Music_Pancake
+    ld      de, Music_PancakePractice
+    call    SelectPracticeData
     call    Music_Play
     jr      xGamePancake
 
@@ -163,8 +172,7 @@ xGamePancake::
     jr      nz, xGamePancake
     
     ; Game is over -> go to the overall rating screen
-    ld      a, SCREEN_RATING
-    call    TransitionStart
+    call    GameOver
     jr      xGamePancake
 
 .updatePan

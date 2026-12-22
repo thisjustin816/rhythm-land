@@ -41,3 +41,19 @@ xHitTableSkaterDude::
     ENDR
     
     DB HITS_END
+
+; Two single obstacles, then two sets of three
+xHitTableSkaterDudePractice::
+    DB PADF_A
+    
+    REDEF FIRST_HIT = 1
+    hit 68, PADF_A
+    hit 32, PADF_A
+    hit 32, PADF_A
+    hit 8, PADF_A
+    hit 8, PADF_A
+    hit 16, PADF_A
+    hit 8, PADF_A
+    hit 8, PADF_A
+    
+    DB HITS_END

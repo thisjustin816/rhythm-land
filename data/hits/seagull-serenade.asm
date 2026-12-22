@@ -46,3 +46,22 @@ xHitTableSeagullSerenade::
     hit 8, PADF_LEFT
     
     DB HITS_END
+
+; The first and third phrases
+xHitTableSeagullSerenadePractice::
+    DB PADF_UP | PADF_LEFT | PADF_DOWN
+    
+    REDEF FIRST_HIT = 1
+    hit 76, PADF_UP
+    hit 16, PADF_UP
+    hit 16, PADF_UP
+    hit 10, PADF_UP
+    hit 8, PADF_LEFT
+    hit 8, PADF_DOWN
+    hit 8, PADF_DOWN
+    hit 14, PADF_UP
+    hit 10, PADF_DOWN
+    hit 8, PADF_DOWN
+    hit 14, PADF_UP
+    
+    DB HITS_END

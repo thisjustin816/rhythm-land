@@ -135,6 +135,9 @@ EngineUpdate::
     ldh     a, [hNewKeys]
     bit     PADB_START, a
     call    nz, Pause
+    ldh     a, [hNewKeys]
+    bit     PADB_B, a
+    call    nz, QuitPractice
     
     call    SoundUpdate
     

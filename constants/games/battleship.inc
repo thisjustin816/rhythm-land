@@ -22,6 +22,12 @@ DEF BATTLESHIP_CANNON_Y EQU SCRN_Y - 17
 ; The ship starts this far down, just off the screen, and sails up into place
 DEF BATTLESHIP_START_OFFSET EQU 48
 DEF BATTLESHIP_START_SPEED EQU -1.0f
+; When the music is over, the ship waits for this many frames, so that the last
+; explosion can finish, and then sails off the top of the screen
+DEF BATTLESHIP_END_DELAY EQU 30
+; Number of frames between each increase in speed, a power of 2
+DEF BATTLESHIP_SAIL_OFF_ACCELERATION EQU 4
+DEF BATTLESHIP_SHIP_HEIGHT EQU 48
 ; Actor indexes, from the order they're created in
 DEF BATTLESHIP_CANNON_ACTOR EQU 0
 DEF BATTLESHIP_SHIP_ACTOR EQU 1

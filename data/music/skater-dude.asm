@@ -178,6 +178,15 @@ Music_SkaterDude::
     DW PATTERN_SkaterDude4, BANK(PATTERN_SkaterDude4)
     DW PATTERN_SkaterDudeLAST, BANK(PATTERN_SkaterDudeLAST)
 
+; Practice: only two single obstacles, then two sets of three and the ending
+Music_SkaterDudePractice::
+    DW PATTERN_SkaterDude0, BANK(PATTERN_SkaterDude0)
+    DW PATTERN_SkaterDude1, BANK(PATTERN_SkaterDude1)
+    DW PATTERN_SkaterDude5, BANK(PATTERN_SkaterDude5)
+    DW PATTERN_SkaterDude3, BANK(PATTERN_SkaterDude3)
+    DW PATTERN_SkaterDude4, BANK(PATTERN_SkaterDude4)
+    DW PATTERN_SkaterDudeLAST, BANK(PATTERN_SkaterDudeLAST)
+
 ; Instruments
 
 SECTION "Skater Dude Theme Instruments", ROMX

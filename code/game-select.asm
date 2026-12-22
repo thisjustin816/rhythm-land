@@ -5,6 +5,7 @@ INCLUDE "constants/actors.inc"
 INCLUDE "constants/sfx.inc"
 INCLUDE "constants/transition.inc"
 INCLUDE "constants/screens.inc"
+INCLUDE "constants/how-to.inc"
 
 SECTION UNION "Game Variables", HRAM
 
@@ -57,14 +58,8 @@ ScreenSetupGameSelect::
     ld      bc, xMedalTiles.end - xMedalTiles
     rst     LCDMemcopy
     
-    ; Reset current selection
-    ; TODO: Set it to the previously played game. Would probably require
-    ; a separate "current/last game" variable.
-    xor     a, a
-    ldh     [hCurrentSelection], a
-    
     ; Disable tile streaming
-    ; a = 0
+    xor     a, a
     ldh     [hTileStreamingEnable], a
     
     ; Create cursor actor
@@ -117,10 +112,8 @@ ScreenSetupGameSelect::
     ld      a, HIGH(vDescTextTiles) & $F0
     ld      [wTextTileBlock], a
     
-    ; Reset current selection
-    ; TODO: Set it to the previously played game. Would probably require
-    ; a separate "current/last game" variable.
-    xor     a, a
+    ; Start on the last selected game
+    ldh     a, [hHowToGame]
     ldh     [hCurrentSelection], a
     jp      UpdateSelection.initial
 
@@ -157,16 +150,16 @@ ActorSmallMedalDefinitions:
 
 SECTION "Game Select Screen Sprite Tiles", ROM0
 
-SpriteTiles:
+SpriteTiles::
     INCBIN "res/game-select/cursor.obj.2bpp"
-.end
+.end::
 
 SECTION "Game Select Screen Medal Tiles", ROMX
 
-xMedalTiles:
+xMedalTiles::
     INCBIN "res/game-select/large-medals.obj.2bpp"
     INCBIN "res/game-select/small-medals.obj.2bpp"
-.end
+.end::
 
 SECTION "Game Select Screen Background Tiles for $9000", ROMX
 
@@ -287,14 +280,22 @@ ScreenGameSelect::
     ld      b, SFX_START
     call    SFX_Play
     ; Transition to selected game
+    ASSERT PRACTICE_OFF == 0
+    xor     a, a
+    ldh     [hPracticeState], a
     ldh     a, [hCurrentSelection]
+    ldh     [hHowToGame], a
+    cp      a, SCREEN_JUKEBOX
+    jr      z, .start
+    ld      a, SCREEN_HOW_TO
+.start
     call    TransitionStart
     jr      .loop
 
 .back
     ld      a, SCREEN_TITLE
     call    TransitionStart
-    jr      .loop
+    jp      .loop
 
 SECTION "Game Select Screen Selection", ROM0
 

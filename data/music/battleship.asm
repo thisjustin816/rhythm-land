@@ -124,6 +124,12 @@ Music_Battleship::
     DW PATTERN_Battleship5, BANK(PATTERN_Battleship5)
     DW PATTERN_BattleshipLAST, BANK(PATTERN_BattleshipLAST)
 
+; Practice: only the introduction and the first section
+Music_BattleshipPractice::
+    DW PATTERN_Battleship6, BANK(PATTERN_Battleship6)
+    DW PATTERN_Battleship0, BANK(PATTERN_Battleship0)
+    DW PATTERN_BattleshipLAST, BANK(PATTERN_BattleshipLAST)
+
 ; Instruments
 
 SECTION "Battleship Theme Instruments", ROMX

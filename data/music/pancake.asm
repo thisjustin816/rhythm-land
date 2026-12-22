@@ -103,6 +103,13 @@ Music_Pancake::
     DW PATTERN_Pancake2, BANK(PATTERN_Pancake2)
     DW PATTERN_PancakeLAST, BANK(PATTERN_PancakeLAST)
 
+; Practice: only the introduction and each kind of pancake once
+Music_PancakePractice::
+    DW PATTERN_Pancake3, BANK(PATTERN_Pancake3)
+    DW PATTERN_Pancake0, BANK(PATTERN_Pancake0)
+    DW PATTERN_Pancake1, BANK(PATTERN_Pancake1)
+    DW PATTERN_PancakeLAST, BANK(PATTERN_PancakeLAST)
+
 ; Instruments
 
 SECTION "Pancake Theme Instruments", ROMX

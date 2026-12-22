@@ -112,3 +112,22 @@ files that come from other projects: SoundSystem and gb-vwf, both MIT.
 
 One asset has no recorded source: the text font, `gfx/fonts/fenfo.png`, added
 with the text engine in 2021.
+
+## How to Play and practice
+
+Every game goes through the How to Play screen (`code/how-to.asm`), which explains
+the game and offers Practice and Play. Its text is in `data/text/how-to.asm`: how to
+play, what to say after passing practice and what to say after failing it. The
+backgrounds in `gfx/how-to/` are made from the game select screen's pictures.
+
+Practice is the real game with less of its song. Each song has a second pattern
+table that ends in `Practice`, and each hit table has one that goes with it.
+`SelectPracticeData` picks between them. Fewer than `PRACTICE_MAX_MISSES` missed or
+Bad hits is a pass. Practice never changes a best rating.
+
+## Pause panel
+
+The panel uses the window on whichever background map isn't being shown, and puts
+back what it covered. Its 24 tiles go where the game being paused never uses any:
+`data/pause.asm` lists them. A game that gets new graphics may need another place,
+and `tests/test_pause.py` fails if the game uses one of them.
