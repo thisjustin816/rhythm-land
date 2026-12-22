@@ -296,7 +296,7 @@ SECTION "Hide Objects Covered by Screen Transition", ROM0
 
 ; Objects are drawn over the window, so hide any that touch it
 ; @param    e   Transition index
-HideCoveredObjects:
+HideCoveredObjects::
     ld      hl, wShadowOAM
 .loop
     ld      a, [hl]

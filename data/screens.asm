@@ -8,7 +8,7 @@ ScreenTable::
     full_pointer xGameBattleship
     full_pointer xGameSeagullSerenade
     full_pointer Null
-    full_pointer ScreenJukebox
+    full_pointer xScreenJukebox
     full_pointer ScreenTitle
     full_pointer ScreenGameSelect
     full_pointer ScreenRating
@@ -23,7 +23,7 @@ ScreenSetupTable::
     full_pointer xGameSetupBattleship
     full_pointer xGameSetupSeagullSerenade
     full_pointer Null
-    full_pointer Null
+    full_pointer xScreenSetupJukebox
     full_pointer ScreenSetupTitle
     full_pointer ScreenSetupGameSelect
     full_pointer ScreenSetupRating

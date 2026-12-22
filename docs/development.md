@@ -136,3 +136,22 @@ The panel uses the window on whichever background map isn't being shown, and put
 back what it covered. Its 24 tiles go where the game being paused never uses any:
 `data/pause.asm` lists them. A game that gets new graphics may need another place,
 and `tests/test_pause.py` fails if the game uses one of them.
+
+## Title screen
+
+The island and its chain move down up to 4 pixels on each beat, while the sky above
+and "press start" below stay still. `LYCHandlerTitle` changes the scroll position at
+the top and bottom of the island, and `TitleBounceTable` in `data/title.asm` has the
+position for each frame of a beat.
+
+## Jukebox
+
+Built from the artist's `gfx/jukebox/background.bg.png` and `sprites.obj.png`. Below
+the screen's 144 lines, the background picture shows how the song wheel's rows look.
+`wheel.bg.png` is made of those rows, and `songs.bg.png` has the songs' names in the
+game's font, in gray and then in black for the song that's in the player. Both list
+songs in the order in `constants/music.inc`.
+
+The wheel only moves by whole tiles. Halfway between two songs, it's drawn on the
+second background map and that map is shown for a few frames. Leaving the screen
+always goes back to the first map, because the screen transition needs the second.

@@ -5,16 +5,13 @@ Files:
 - [constants/SoundSystem.def](/constants/SoundSystem.def), originally [Driver/SoundSystem.def](https://github.com/gb-archive/GBSoundSystem/blob/a8468d766b1f32fa31ab206f291bc71d3c5b133e/Driver/SoundSystem.def)
 - [constants/SoundSystem.inc](/constants/SoundSystem.inc), originally [Driver/SoundSystem.inc](https://github.com/gb-archive/GBSoundSystem/blob/a8468d766b1f32fa31ab206f291bc71d3c5b133e/Driver/SoundSystem.inc)
 - [constants/SoundSystemNotes.inc](/constants/SoundSystemNotes.inc), originally [Driver/SoundSystemNotes.inc](https://github.com/gb-archive/GBSoundSystem/blob/a8468d766b1f32fa31ab206f291bc71d3c5b133e/Driver/SoundSystemNotes.inc)
-- [code/jukebox.asm](/code/jukebox.asm), originally [Example/Example.asm](https://github.com/gb-archive/GBSoundSystem/blob/a8468d766b1f32fa31ab206f291bc71d3c5b133e/Example/Example.asm)
-- [data/jukebox-font.bin](/data/jukebox-font.bin), originally [Example/font.bin](https://github.com/gb-archive/GBSoundSystem/blob/a8468d766b1f32fa31ab206f291bc71d3c5b133e/Example/font.bin)
 
 The files listed above are originally from Bob Koon's [SoundSystem
 Driver][soundsystem]. It is licensed under [the MIT License][ss-license].
 Note, however, that [SoundSystem.asm](/code/SoundSystem.asm) has been
 modified from the original to work better with Rhythm Land, and
 [SoundSystem.def](/constants/SoundSystem.def) contains driver
-configuration specifically for Rhythm Land. [jukebox.asm](/code/jukebox.asm)
-has also been modified to use in the game.
+configuration specifically for Rhythm Land.
 
 <!-- [soundsystem]: https://github.com/BlitterObjectBob/GBSoundSystem/tree/a8468d766b1f32fa31ab206f291bc71d3c5b133e -->
 [soundsystem]: https://github.com/gb-archive/GBSoundSystem/tree/a8468d766b1f32fa31ab206f291bc71d3c5b133e

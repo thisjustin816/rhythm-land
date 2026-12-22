@@ -28,6 +28,12 @@ ScreenSetupGameSelect::
     ldh     [hSCX], a
     ldh     [hSCY], a
     
+    ; Turn all channels back on after the jukebox
+    ld      a, $FF
+    ld      [wChannelMask], a
+    ld      a, [wMusicSFXPanning]
+    ldh     [rAUDTERM], a
+    
     ; Set appropriate LCDC flags
     ld      a, LCDCF_ON | LCDCF_BG8800 | LCDCF_BG9800 | LCDCF_BGON | LCDCF_OBJ16 | LCDCF_OBJON
     ldh     [hLCDC], a
