@@ -18,5 +18,11 @@ DEF TITLE_SCROLL_DURATION EQU 10 + 10 + 10 + 9
 DEF TITLE_SCROLL_START_POS EQU LOW(-SCRN_Y)
 DEF TITLE_SCROLL_END_POS EQU 0
 
+; The island bounces on its chain to the beat. Scanlines after the first of
+; these are moved down, which stretches the chain, up to the second, which is in
+; the empty space above "press start".
+DEF TITLE_BOUNCE_TOP_LYC EQU 31
+DEF TITLE_BOUNCE_BOTTOM_LYC EQU 109
+
 ; Number of frames a flash lasts
 DEF TITLE_FLASH_DURATION EQU 5

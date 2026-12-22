@@ -48,3 +48,10 @@ TitleScrollPosTable::
         ENDC
     ENDR
     DB TITLE_SCROLL_END_POS
+
+SECTION "Title Screen Bounce Table", ROM0
+
+; How far down the island is on each frame of a bounce, backwards
+TitleBounceTable::
+    DB 0, 1, 1, 2, 2, 3, 3, 4, 4, 3, 2
+.end::

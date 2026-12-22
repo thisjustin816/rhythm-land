@@ -10,6 +10,12 @@ SECTION UNION "Game Variables", HRAM
 ; Number of frames left in a flash
 hFlashCountdown:
     DS 1
+; Number of frames left in the island's bounce
+hBounceCountdown:
+    DS 1
+; Value of SCY for the island
+hIslandSCY:
+    DS 1
 
 SECTION "Title Screen Setup", ROM0
 
@@ -27,6 +33,8 @@ ScreenSetupTitle::
     ; Reset flash countdown
     xor     a, a
     ldh     [hFlashCountdown], a
+    ldh     [hBounceCountdown], a
+    ldh     [hIslandSCY], a
     
     ; Start below the screen and scroll up
     ; a = 0
@@ -154,12 +162,26 @@ ScreenTitle::
     ldh     [hSCY], a
     ASSERT TITLE_SCROLL_END_POS == 0
     and     a, a
-    jr      z, .loop
+    jr      z, .scrolled
     push    hl
     call    SoundUpdate
     pop     hl
     jr      .scrollLoop
 
+.scrolled
+    ; Start using LYC interrupts to move the island
+    ld      a, LYCTable.title - LYCTable
+    ldh     [hLYCResetIndex], a
+    ; They're only already enabled when coming from another screen
+    ASSERT HIGH(rIE) > SCRN_Y
+    ld      hl, rIE
+    ld      a, h
+    ldh     [rLYC], a
+    ld      l, LOW(rIF)
+    res     IEB_STAT, [hl]
+    ld      l, LOW(rIE)
+    set     IEB_STAT, [hl]
+    
 .loop
     rst     WaitVBlank
     
@@ -168,6 +190,8 @@ ScreenTitle::
     and     a, a
     jr      z, .noTransition
     
+    xor     a, a
+    ldh     [hIslandSCY], a
     call    TransitionUpdate
     call    SoundUpdate
     jr      .loop
@@ -187,6 +211,28 @@ ScreenTitle::
     ld      a, TITLE_BGP
     ldh     [hBGP], a
 .checkSync
+    ; Update the island's bounce
+    ld      a, [wMusicSyncData]
+    ASSERT SYNC_TITLE_STARS == 0 && SYNC_TITLE_BEAT == 1
+    cp      a, SYNC_TITLE_BEAT + 1
+    ldh     a, [hBounceCountdown]
+    jr      nc, .noBeat
+    ld      a, TitleBounceTable.end - TitleBounceTable
+.noBeat
+    and     a, a
+    jr      z, .noBounce
+    dec     a
+    ldh     [hBounceCountdown], a
+    add     a, LOW(TitleBounceTable)
+    ld      l, a
+    adc     a, HIGH(TitleBounceTable)
+    sub     a, l
+    ld      h, a
+    xor     a, a
+    sub     a, [hl]
+    ldh     [hIslandSCY], a
+.noBounce
+    
     ld      a, [wMusicSyncData]
     ASSERT SYNC_TITLE_STARS == 0
     and     a, a
@@ -220,6 +266,26 @@ ScreenTitle::
     ld      a, SCREEN_GAME_SELECT
     call    TransitionStart
     jr      .loop
+
+SECTION "Title Screen Extra LYC Interrupt Handler", ROM0
+
+LYCHandlerTitle::
+    ; Move the island, and then go back to normal below it
+    ldh     a, [rLYC]
+    cp      a, TITLE_BOUNCE_TOP_LYC
+    ldh     a, [hIslandSCY]
+    jr      z, .gotSCY
+    ldh     a, [hSCY]
+.gotSCY
+    ld      l, a
+.waitHBlank
+    ldh     a, [rSTAT]
+    ASSERT STATF_HBL == 0
+    and     a, STAT_MODE_MASK
+    jr      nz, .waitHBlank
+    ld      a, l
+    ldh     [rSCY], a
+    ret
 
 SECTION "Title Screen Actor", ROMX
 

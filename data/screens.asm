@@ -39,7 +39,7 @@ LYCHandlerTable::
     DW LYCHandlerSeagullSerenade
     DS 2
     DS 2
-    DS 2
+    DW LYCHandlerTitle
     DW LYCHandlerGameSelect
     DS 2
     DS 2
