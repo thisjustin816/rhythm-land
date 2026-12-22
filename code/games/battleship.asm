@@ -15,6 +15,9 @@ hEndDelay:
 ; Index of the last large explosion created
 hLargeExplosionIndex:
     DS 1
+; Actor index of the back of the ship, once the ship sails off
+hShipBackActor:
+    DS 1
 
 SECTION "Battleship Game Setup", ROMX
 
@@ -249,24 +252,35 @@ xGameBattleship::
     ldh     a, [hEndDelay]
     and     a, a
     jr      z, .sailOff
-    dec     a
-    ldh     [hEndDelay], a
+    ; The explosions are over by the last few frames
+    cp      a, SHIP_BACK_COPY_COUNT + 1
+    call    c, xCopyShipBackTiles
+    ld      hl, hEndDelay
+    dec     [hl]
+    call    z, xCreateShipBack
     jr      .notOver
     
 .sailOff
-    ; Drop back off the bottom of the screen, faster and faster. The ship's
-    ; back half was never drawn, so it can't leave at the top.
+    ; Sail up off the screen, faster and faster
     ldh     a, [hFrameCounter]
     and     a, BATTLESHIP_SAIL_OFF_ACCELERATION - 1
     jr      nz, .sameSpeed
     ld      hl, wActorYSpeedTable + BATTLESHIP_SHIP_ACTOR
-    inc     [hl]
+    dec     [hl]
+    ld      a, [hl]
     ld      hl, wActorYSpeedTable + BATTLESHIP_CANNON_ACTOR
-    inc     [hl]
+    ld      [hl], a
+    ld      hl, wActorYSpeedTable
+    call    xGetShipBackEntry
+    ld      [hl], a
 .sameSpeed
-    ld      a, [wActorYPosTable + BATTLESHIP_SHIP_ACTOR]
-    cp      a, SCRN_Y
-    jr      c, .notOver     ; On the screen
+    ld      hl, wActorYPosTable
+    call    xGetShipBackEntry
+    ld      a, [hl]
+    cp      a, LOW(-BATTLESHIP_SHIP_HEIGHT)
+    jr      nc, .notOver    ; Partly above the top of the screen
+    cp      a, SCRN_Y + 1
+    jr      c, .notOver     ; On the screen, or just about to be
     
     ; Game is over -> go to the overall rating screen
     call    GameOver
@@ -381,6 +395,78 @@ xActorProjectileRightDefinition:
     DB ACTOR_PROJECTILE
     DB PROJECTILE_X, PROJECTILE_Y
     DB PROJECTILE_RIGHT_SPEED_X, PROJECTILE_SPEED_Y
+
+; Copy part of the tiles for the back of the ship. All of them at once would take
+; longer than a frame.
+; @param    a   Part number, from SHIP_BACK_COPY_COUNT down to 1
+xCopyShipBackTiles:
+    ; Offset = (a - 1) * SHIP_BACK_COPY_SIZE
+    ld      hl, 0
+    ld      bc, SHIP_BACK_COPY_SIZE
+.offsetLoop
+    dec     a
+    jr      z, .copy
+    add     hl, bc
+    jr      .offsetLoop
+.copy
+    push    hl
+    ld      de, xShipBackTiles
+    add     hl, de
+    ld      d, h
+    ld      e, l
+    pop     hl
+    ld      bc, $8000 + SHIP_BACK_TILES_START * 16
+    add     hl, bc
+    ld      bc, SHIP_BACK_COPY_SIZE
+    rst     LCDMemcopy
+    ret
+
+; Put the back of the ship under the front, just off the screen
+xCreateShipBack:
+    ld      de, xActorShipBackDefinition
+    call    ActorNew
+    ld      a, c
+    ldh     [hShipBackActor], a
+    ; Keep in step with the front
+    ld      a, [wActorCelTable + BATTLESHIP_SHIP_ACTOR]
+    ld      hl, wActorCelTable
+    add     hl, bc
+    ld      [hl], a
+    ld      a, [wActorCelCountdownTable + BATTLESHIP_SHIP_ACTOR]
+    ld      hl, wActorCelCountdownTable
+    add     hl, bc
+    ld      [hl], a
+    ld      a, [wActorYSpeedAccTable + BATTLESHIP_SHIP_ACTOR]
+    ld      hl, wActorYSpeedAccTable
+    add     hl, bc
+    ld      [hl], a
+    ret
+
+xActorShipBackDefinition:
+    DB ACTOR_SHIP_BACK
+    DB BATTLESHIP_SHIP_X, BATTLESHIP_SHIP_Y + BATTLESHIP_SHIP_HEIGHT
+    DB 0, 0
+
+xShipBackTiles:
+    INCBIN "res/battleship/ship-back-obp0.obj.2bpp"
+    INCBIN "res/battleship/ship-back-obp1.obj.2bpp"
+.end
+    ASSERT .end - xShipBackTiles == SHIP_BACK_COPY_COUNT * SHIP_BACK_COPY_SIZE
+    ASSERT .end - xShipBackTiles <= LARGE_EXPLOSION_COUNT * ACTOR_RESERVED_TILE_COUNT * 16
+
+; @param    hl  Actor table
+; @return   hl  Pointer to the entry for the back of the ship
+; @destroys b
+xGetShipBackEntry:
+    ld      b, a
+    ldh     a, [hShipBackActor]
+    add     a, l
+    ld      l, a
+    adc     a, h
+    sub     a, l
+    ld      h, a
+    ld      a, b
+    ret
 
 SECTION "Battleship Boat Actors", ROMX
 

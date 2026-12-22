@@ -95,6 +95,15 @@ three rows of `background.bg.png` are the part of the sky that starts off the
 screen, with the rest of the third cloud drawn in. The background uses 254 tiles,
 and the screen transition needs the last of the 256.
 
+## Battleship's ending
+
+`gfx/battleship/ship-obp*.obj.png` only has the front 48 lines of the ship, which
+is all the game shows until the song is over. `ship-back-obp*.obj.png` is the
+rest, cut into 8x16 sprites that `data/actors/ship-back.asm` puts together.
+When the ship is about to sail off, `xCreateShipBack` copies those tiles over the
+large explosions' and places the back under the front, in step with its animation.
+The two pictures of the back only differ in the foam beside it.
+
 ## Battleship's explosions
 
 A Perfect shot gets the large explosion and an OK one gets two small ones, which is

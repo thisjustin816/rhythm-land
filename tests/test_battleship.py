@@ -14,6 +14,8 @@ LEFT, RIGHT, BOTH = 10, 11, 12
 LEAD = 44
 
 MAX_ACTORS = 14
+SHIP_BACK = 41
+SHIP_BACK_TILES = 0xC8
 EMPTY = 0xFF
 
 
@@ -207,22 +209,54 @@ class Ship(unittest.TestCase):
                 game.start_game(BATTLESHIP, practice)
                 stopped = lambda: game.read("wMusicPlayState") == 0
                 game.play(on_time, stop=stopped)
+                late = game.late_frames
+                table = game.address("wActorYPosTable")
                 tops = []
-                game.hook("WaitVBlank", lambda: tops.append(tuple(
-                    game.pb.memory[game.address("wActorYPosTable") + actor]
-                    for actor in (1, 0))))
+                pictures = {}
+
+                def on_frame():
+                    memory = game.pb.memory
+                    types = [game.read("wActorTypeTable", slot) for slot in range(MAX_ACTORS)]
+                    back = memory[table + types.index(SHIP_BACK)] if SHIP_BACK in types else None
+                    tops.append((memory[table + 1], memory[table], back))
+                    lines = [0] * 144
+                    objects = [memory[at] for at in range(0xFE00, 0xFEA0, 4)]
+                    self.assertLess(sum(0 < y < 160 for y in objects), 40)
+                    for y in objects:
+                        for line in range(max(y - 16, 0), min(y, 144)):
+                            lines[line] += 1
+                    self.assertLessEqual(max(lines), 10)
+                    if back is not None:
+                        for at in range(0xFE00, 0xFEA0, 4):
+                            if 0 < memory[at] < 160 and memory[at + 2] >= SHIP_BACK_TILES:
+                                pictures.setdefault(memory[at + 1], set()).add(memory[at + 2])
+
+                # The back half's tiles go over the large explosions'
+                copies = []
+                game.hook("xCopyShipBackTiles", lambda: copies.append(sum(
+                    game.read("wActorTypeTable", slot) != 255 for slot in range(MAX_ACTORS))))
+                game.hook("WaitVBlank", on_frame)
                 game.hook("TransitionStart", lambda: tops.append(None))
                 game.wait(lambda: None in tops, what="end")
                 tops = tops[:tops.index(None)]
-                ship = [top for top, _ in tops]
-                self.assertEqual(ship[:30], [96] * 30)
-                self.assertEqual(ship, sorted(ship))
-                # It leaves at the bottom, since its back half was never drawn. This was
-                # read before the last move.
-                self.assertIn(ship[-1], range(141, 150))
-                self.assertLess(len(ship), 140)
-                # The cannon stays on the ship
-                self.assertEqual({(cannon - top) % 256 for top, cannon in tops}, {31})
+                self.assertEqual(game.late_frames, late)
+                self.assertEqual(copies, [2] * 4, "only the ship and its cannon")
+                self.assertEqual([top for top, _, _ in tops[:30]], [96] * 30)
+                # Only the foam beside the back half is animated. The ship itself keeps
+                # the same tiles, or it would flicker. (The planks at its sides use one
+                # tile twice.)
+                self.assertEqual({x - 56 - 8: len(tiles) for x, tiles in pictures.items()},
+                                 {4: 4, 8: 2, 16: 5, 24: 5, 32: 2, 36: 4})
+                # Both halves go up together until all of the ship is off the top
+                sailing = [((back + 48) % 256, top, cannon) for top, cannon, back in tops
+                           if back is not None]
+                backs = [back - 48 for back, _, _ in sailing]
+                self.assertEqual(backs, sorted(backs, reverse=True))
+                self.assertLess(backs[-1], -48 + 8)
+                self.assertLess(len(tops), 145)
+                for back, top, cannon in sailing:
+                    self.assertEqual((back - 96) % 256, top)
+                    self.assertEqual((cannon - top) % 256, 31)
                 # Shots don't come from where the ship was
                 game.press("a", hold=1, after=1)
                 self.assertEqual(game.read("hHitBadCount"), 0)

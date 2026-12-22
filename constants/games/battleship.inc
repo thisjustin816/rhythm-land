@@ -23,10 +23,12 @@ DEF BATTLESHIP_CANNON_Y EQU SCRN_Y - 17
 DEF BATTLESHIP_START_OFFSET EQU 48
 DEF BATTLESHIP_START_SPEED EQU -1.0f
 ; When the music is over, the ship waits for this many frames, so that the last
-; explosion can finish, and then drops back off the bottom of the screen
+; explosion can finish, and then sails off the top of the screen
 DEF BATTLESHIP_END_DELAY EQU 30
 ; Number of frames between each increase in speed, a power of 2
-DEF BATTLESHIP_SAIL_OFF_ACCELERATION EQU 8
+DEF BATTLESHIP_SAIL_OFF_ACCELERATION EQU 4
+; The front and back of the ship are the same height
+DEF BATTLESHIP_SHIP_HEIGHT EQU 48
 ; Actor indexes, from the order they're created in
 DEF BATTLESHIP_CANNON_ACTOR EQU 0
 DEF BATTLESHIP_SHIP_ACTOR EQU 1
@@ -65,6 +67,12 @@ DEF LARGE_EXPLOSION_Y EQU EXPLOSION_Y - 6
 ; There are only enough free tiles for this many at once
 DEF LARGE_EXPLOSION_COUNT EQU 3
 DEF LARGE_EXPLOSION_TILES_START EQU $C8
+; The back of the ship only comes on screen once the explosions are over, so it
+; uses their tiles
+DEF SHIP_BACK_TILES_START EQU LARGE_EXPLOSION_TILES_START
+; They're copied over this many frames
+DEF SHIP_BACK_COPY_COUNT EQU 4
+DEF SHIP_BACK_COPY_SIZE EQU 44 * 16 / SHIP_BACK_COPY_COUNT
 DEF vLargeExplosionTiles EQU $8000 + LARGE_EXPLOSION_TILES_START * 16
 
 ; Cues

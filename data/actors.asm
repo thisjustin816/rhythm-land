@@ -44,6 +44,7 @@ ActorRoutineTable::
     full_pointer Null ; ACTOR_LARGE_EXPLOSION_3
     full_pointer Null   ; ACTOR_LARGE_MEDAL
     full_pointer Null   ; ACTOR_SMALL_MEDAL
+    full_pointer Null   ; ACTOR_SHIP_BACK
 .end::
 
 SECTION "Actor Animation Table", ROM0, ALIGN[7]
@@ -90,6 +91,7 @@ ActorAnimationTable::
     full_pointer xActorLargeExplosionAnimation ; ACTOR_LARGE_EXPLOSION_3
     full_pointer xActorMedalAnimation   ; ACTOR_LARGE_MEDAL
     full_pointer xActorMedalAnimation   ; ACTOR_SMALL_MEDAL
+    full_pointer xActorShipBackAnimation   ; ACTOR_SHIP_BACK
 .end::
 
 SECTION "Actor Meta-Sprite Table", ROM0, ALIGN[7]
@@ -136,4 +138,5 @@ ActorMetaspriteTable::
     full_pointer xActorLargeExplosion3Metasprites ; ACTOR_LARGE_EXPLOSION_3
     full_pointer xActorLargeMedalMetasprites    ; ACTOR_LARGE_MEDAL
     full_pointer xActorSmallMedalMetasprites    ; ACTOR_SMALL_MEDAL
+    full_pointer xActorShipBackMetasprites ; ACTOR_SHIP_BACK
 .end::

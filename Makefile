@@ -29,6 +29,7 @@ GFXFLAGS := -u
 res/skater-dude/background.bg.2bpp: GFXFLAGS += -h
 # Streamed in sets, so every tile has to stay where it is in the image
 res/whack-a-soul/%.obj.2bpp: TILEFLAGS += -D
+res/battleship/ship-back-%.obj.2bpp: TILEFLAGS += -D
 
 SRCS := $(wildcard code/*.asm) $(wildcard code/*/*.asm) $(wildcard data/*.asm) $(wildcard data/*/*.asm)
 
