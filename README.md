@@ -5,7 +5,7 @@ Made for [GB Compo 21](https://itch.io/jam/gbcompo21)
 
 ## Building
 Requirements:
-- [RGBDS][rgbds] v0.5.1 or later
+- [RGBDS][rgbds] v0.5.1 or v0.5.2
 - [SuperFamiconv][superfamiconv] `f4b4254` or later
 - [Python 3][python3] and [Pillow][pillow]
 - [GNU Make][make]
@@ -19,6 +19,10 @@ Requirements:
 Run `make` in the root directory of the repository to produce the `bin`
 subdirectory, containing `rhythm-land.gb` along with its map and symbol
 files.
+
+[docs/development.md](/docs/development.md) has a script that builds the
+needed tool versions, the hashes of the original ROMs and how to run the
+tests.
 
 ## Credits
 - [martendo][martendo] &mdash; Programming, Music &amp; SFX
