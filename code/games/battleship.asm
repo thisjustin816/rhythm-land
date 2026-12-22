@@ -254,18 +254,17 @@ xGameBattleship::
     jr      .notOver
     
 .sailOff
-    ; Sail up off the screen, faster and faster
+    ; Drop back off the bottom of the screen, faster and faster. The ship's
+    ; back half was never drawn, so it can't leave at the top.
     ldh     a, [hFrameCounter]
     and     a, BATTLESHIP_SAIL_OFF_ACCELERATION - 1
     jr      nz, .sameSpeed
     ld      hl, wActorYSpeedTable + BATTLESHIP_SHIP_ACTOR
-    dec     [hl]
+    inc     [hl]
     ld      hl, wActorYSpeedTable + BATTLESHIP_CANNON_ACTOR
-    dec     [hl]
+    inc     [hl]
 .sameSpeed
     ld      a, [wActorYPosTable + BATTLESHIP_SHIP_ACTOR]
-    cp      a, LOW(-BATTLESHIP_SHIP_HEIGHT)
-    jr      nc, .notOver    ; Partly above the top of the screen
     cp      a, SCRN_Y
     jr      c, .notOver     ; On the screen
     

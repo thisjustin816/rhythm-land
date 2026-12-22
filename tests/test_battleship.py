@@ -214,10 +214,12 @@ class Ship(unittest.TestCase):
                 game.hook("TransitionStart", lambda: tops.append(None))
                 game.wait(lambda: None in tops, what="end")
                 tops = tops[:tops.index(None)]
-                ship = [top if top < 208 else top - 256 for top, _ in tops]
+                ship = [top for top, _ in tops]
                 self.assertEqual(ship[:30], [96] * 30)
-                self.assertEqual(ship, sorted(ship, reverse=True))
-                self.assertLess(ship[-1], -48 + 5)
+                self.assertEqual(ship, sorted(ship))
+                # It leaves at the bottom, since its back half was never drawn. This was
+                # read before the last move.
+                self.assertIn(ship[-1], range(141, 150))
                 self.assertLess(len(ship), 140)
                 # The cannon stays on the ship
                 self.assertEqual({(cannon - top) % 256 for top, cannon in tops}, {31})
