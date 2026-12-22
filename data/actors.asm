@@ -22,6 +22,8 @@ ActorRoutineTable::
     full_pointer xActorSeagull  ; ACTOR_SEAGULL_1
     full_pointer xActorSeagull  ; ACTOR_SEAGULL_2
     full_pointer xActorSeagullPlayer    ; ACTOR_SEAGULL_3
+    full_pointer Null ; ACTOR_NOTE
+    full_pointer Null    ; ACTOR_ANGER
     full_pointer xActorPancake  ; ACTOR_LARGE_PANCAKE
     full_pointer xActorPancake  ; ACTOR_SMALL_PANCAKE
     full_pointer Null   ; ACTOR_STEAM
@@ -59,6 +61,8 @@ ActorAnimationTable::
     full_pointer xActorSeagull1Animation    ; ACTOR_SEAGULL_1
     full_pointer xActorSeagull2Animation    ; ACTOR_SEAGULL_2
     full_pointer xActorSeagull3Animation    ; ACTOR_SEAGULL_3
+    full_pointer xActorNoteAnimation ; ACTOR_NOTE
+    full_pointer xActorAngerAnimation    ; ACTOR_ANGER
     full_pointer xActorLargePancakeAnimation    ; ACTOR_LARGE_PANCAKE
     full_pointer xActorSmallPancakeAnimation    ; ACTOR_SMALL_PANCAKE
     full_pointer xActorSteamAnimation   ; ACTOR_STEAM
@@ -96,6 +100,8 @@ ActorMetaspriteTable::
     full_pointer xActorSeagull1Metasprites  ; ACTOR_SEAGULL_1
     full_pointer xActorSeagull2Metasprites  ; ACTOR_SEAGULL_2
     full_pointer xActorSeagull3Metasprites  ; ACTOR_SEAGULL_3
+    full_pointer xActorNoteMetasprites ; ACTOR_NOTE
+    full_pointer xActorAngerMetasprites    ; ACTOR_ANGER
     full_pointer xActorLargePancakeMetasprites  ; ACTOR_LARGE_PANCAKE
     full_pointer xActorSmallPancakeMetasprites  ; ACTOR_SMALL_PANCAKE
     full_pointer xActorSteamMetasprites ; ACTOR_STEAM

@@ -67,6 +67,22 @@ The pan is drawn on whichever background map isn't being shown, and then that ma
 is shown. The transition uses the second map for its wipe, so a game that needs
 that map has to wait for the transition to finish before loading it.
 
+## Seagull Serenade's effects
+
+`music-notes.obj.png` and `angry.obj.png` in `gfx/seagull-serenade/` are the
+original drawings in the sprite palettes' colors, with a white outline so that
+they show on the dark sea. The first three anger pictures go over the heads of the
+two seagulls on the left, and the last two are sweat beside the player's.
+
+The shape of a note shows which squawk it was: a half note for low, a quarter note
+for mid, an eighth note for high, and a beamed pair for a Perfect one.
+
+## Sprites during a screen transition
+
+Sprites are drawn over the window that makes the wipe, so `code/transition.asm`
+hides each one while any part of it is covered. Actors are drawn during a wipe but
+don't move until it ends.
+
 ## Rights
 
 The code, art and music are under the [MIT License](../LICENSE), copyright

@@ -67,7 +67,7 @@ hLastRatedHitNumber::
     DS 1
 ; Which of that hit's keys were rated, since the keys of a hit that uses
 ; more than one don't have to be pressed on the same frame
-hLastRatedKeys:
+hLastRatedKeys::
     DS 1
 
 ; Total number of keys in all of the current game's hits so far

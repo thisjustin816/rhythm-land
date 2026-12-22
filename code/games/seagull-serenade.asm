@@ -18,6 +18,11 @@ hEndDelay:
 hSquawkIndex:
     DS 1
 
+; Last hit that the player made in time, for making a note come out for
+; each one
+hLastNoteHitNumber:
+    DS 1
+
 SECTION "Seagull Serenade Game Setup", ROMX
 
 xGameSetupSeagullSerenade::
@@ -71,6 +76,7 @@ xGameSetupSeagullSerenade::
     ; squawk
     ld      a, -1
     ldh     [hSquawkIndex], a
+    ldh     [hLastNoteHitNumber], a
     
     ; Set up game data
     ld      c, BANK(xHitTableSeagullSerenade)
@@ -148,6 +154,30 @@ xGameSeagullSerenade::
     jr      z, .squawk
     
 .squawkDone
+    ; Check if the player just made a hit in time
+    ld      hl, hLastNoteHitNumber
+    ldh     a, [hLastRatedHitNumber]
+    cp      a, [hl]
+    call    nz, .playerNote
+    ; Check if the player just missed a hit, in the same way as the
+    ; seagulls do
+    ldh     a, [hLastHit.low]
+    cp      a, HIT_MISS_DELAY
+    jr      nz, .noMiss
+    ldh     a, [hLastHit.high]
+    ASSERT HIGH(HIT_MISS_DELAY) == 0
+    and     a, a
+    jr      nz, .noMiss
+    ldh     a, [hNextHitNumber]
+    ld      e, a
+    ldh     a, [hLastRatedHitNumber]
+    inc     a
+    cp      a, e
+    jr      nc, .noMiss
+    ld      de, xActorAngerDefinition
+    call    ActorNew
+.noMiss
+    
     ld      a, [wMusicPlayState]
     ASSERT MUSIC_STATE_STOPPED == 0
     and     a, a
@@ -175,7 +205,72 @@ xGameSeagullSerenade::
     ld      b, SFX_SEAGULL_SQUAWK
     ld      c, [hl] ; c = note
     call    SFX_Play
+    
+    ; A note comes out of the seagull's beak
+    ld      a, [wMusicSyncData]
+    ld      b, a
+    ld      de, xActorNote1Definition
+    rra     ; Move bit 0 (seagull) to carry
+    jr      nc, .gotSeagull
+    ld      de, xActorNote2Definition
+.gotSeagull
+    ld      a, b
+    srl     a       ; a = type of squawk
+    call    .newNote
     jr      .squawkDone
+
+.playerNote
+    ld      [hl], a
+    ; A Perfect squawk gets a pair of notes
+    ldh     a, [hLastHitRating]
+    cp      a, HIT_PERFECT
+    ld      b, 3
+    jr      z, .gotPlayerNote
+    dec     b       ; High
+    ldh     a, [hLastRatedKeys]
+    bit     PADB_UP, a
+    jr      nz, .gotPlayerNote
+    dec     b       ; Mid
+    bit     PADB_LEFT, a
+    jr      nz, .gotPlayerNote
+    dec     b       ; Low
+.gotPlayerNote
+    ld      a, b
+    ld      de, xActorNote3Definition
+.newNote
+    ld      c, a
+    ld      b, 0
+    ld      hl, xNoteCelTable
+    add     hl, bc
+    ld      a, [hl]
+    push    af
+    call    ActorNew
+    pop     af
+    ld      hl, wActorCelTable
+    add     hl, bc
+    ld      [hl], a
+    ret
+
+; Low, Mid, High, Perfect
+xNoteCelTable:
+    DB CEL_NOTE_HALF, CEL_NOTE_QUARTER, CEL_NOTE_EIGHTH, CEL_NOTE_BEAMED
+
+xActorNote1Definition:
+    DB ACTOR_NOTE
+    DB BEAK_NOTE_1_X, BEAK_NOTE_1_Y
+    DB NOTE_SPEED_X, NOTE_SPEED_Y
+xActorNote2Definition:
+    DB ACTOR_NOTE
+    DB BEAK_NOTE_2_X, BEAK_NOTE_2_Y
+    DB NOTE_SPEED_X, NOTE_SPEED_Y
+xActorNote3Definition:
+    DB ACTOR_NOTE
+    DB BEAK_NOTE_3_X, BEAK_NOTE_3_Y
+    DB -NOTE_SPEED_X, NOTE_SPEED_Y
+xActorAngerDefinition:
+    DB ACTOR_ANGER
+    DB 0, 0
+    DB 0, 0
 
 xSquawkNoteTable:
     ; Seagull 1, Seagull 2

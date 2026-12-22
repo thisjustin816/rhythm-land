@@ -12,6 +12,7 @@ SECTION "Shadow OAM", WRAM0, ALIGN[8]
 
 wShadowOAM::
     DS sizeof_OAM_ATTRS * OAM_COUNT
+.end::
 
 SECTION "OAM DMA Routine", ROM0
 

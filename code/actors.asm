@@ -1,6 +1,7 @@
 INCLUDE "constants/hardware.inc"
 INCLUDE "constants/actors.inc"
 INCLUDE "constants/screens.inc"
+INCLUDE "constants/transition.inc"
 INCLUDE "constants/games/skater-dude.inc"
 
 SECTION "Actor Rendering Temporary Variables", HRAM
@@ -110,6 +111,7 @@ hActorTileDest::
 
 SECTION "Actor Update", ROM0
 
+; Update and render every actor, or only render them during a transition
 ActorsUpdate::
     ; Save current bank to restore when finished
     ldh     a, [hCurrentBank]
@@ -148,6 +150,11 @@ ActorsUpdate::
     add     a, a    ; a * 2 (Pointer)
     add     a, [hl] ; a * 3 (+Bank)
     ldh     [hScratch1], a
+    
+    ldh     a, [hTransitionState]
+    ASSERT TRANSITION_STATE_OFF == 0
+    and     a, a
+    jp      nz, .noUpdate
     
     ; Update actor's regular animation
     call    ActorUpdateAnimation
