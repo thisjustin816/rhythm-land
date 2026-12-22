@@ -1,6 +1,7 @@
 """Drives a Rhythm Land ROM in PyBoy, headless, by symbol name."""
 
 import os
+import random
 import shutil
 import tempfile
 
@@ -32,7 +33,7 @@ def load_symbols(path):
 
 
 class Game:
-    def __init__(self, rom=ROM, cgb=False, save=None, sound=False):
+    def __init__(self, rom=ROM, cgb=False, save=None, sound=False, seed=1):
         self.directory = tempfile.mkdtemp(prefix="rhythm-land-")
         self.rom = os.path.join(self.directory, "game.gb")
         shutil.copy(rom, self.rom)
@@ -42,12 +43,17 @@ class Game:
         self.symbols = load_symbols(os.path.splitext(rom)[0] + ".sym")
         self.cgb = cgb
         self.sound = sound
+        self.seed = seed
         self.on_frame = None
         self.start()
 
     def start(self):
         self.pb = PyBoy(self.rom, window="null", cgb=self.cgb, sound_emulated=self.sound)
         self.pb.set_emulation_speed(0)
+        # PyBoy starts with cleared RAM, but a console's holds anything
+        garbage = random.Random(self.seed)
+        for address in (*range(0xC000, 0xE000), *range(0xFF80, 0xFFFF)):
+            self.pb.memory[address] = garbage.randrange(256)
         self.frames = 0
         self.late_frames = 0
         self.next_hit = None

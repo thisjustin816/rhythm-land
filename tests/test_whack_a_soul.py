@@ -119,7 +119,7 @@ class WhackASoul(unittest.TestCase):
             self.assertEqual(seen[-3:], [1, 5, 0])
 
     def test_ok_hits(self):
-        self.play(lambda _, keys: [(-5, keys)], hits=12)
+        self.play(lambda _, keys: [(-7, keys)], hits=12)
         self.assertEqual(len(self.times(WHACKED_OK)), 12)
         self.assertFalse(self.times(WHACKED_PERFECT, MISSED))
         self.assertFalse(self.lines)

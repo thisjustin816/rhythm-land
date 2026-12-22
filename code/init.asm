@@ -3,6 +3,7 @@ INCLUDE "constants/actors.inc"
 INCLUDE "constants/screens.inc"
 INCLUDE "constants/transition.inc"
 INCLUDE "constants/interrupts.inc"
+INCLUDE "constants/how-to.inc"
 
 SECTION "Initialization", ROM0
 
@@ -30,6 +31,11 @@ Initialize::
     ldh     [rSCY], a
     ASSERT TRANSITION_STATE_OFF == 0
     ldh     [hTransitionState], a
+    
+    ; The game select screen starts on the first game
+    ldh     [hHowToGame], a
+    ASSERT PRACTICE_OFF == 0
+    ldh     [hPracticeState], a
     
     ldh     [hNewKeys], a
     dec     a       ; a = $FF = all pressed

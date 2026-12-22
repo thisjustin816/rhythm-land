@@ -31,7 +31,8 @@ With that toolchain the original source gives these ROMs (SHA-256):
 
 The tests play the built ROM in [PyBoy](https://github.com/Baekalfen/PyBoy)
 2.8.1 (`pip install pyboy`), pressing buttons at exact distances from each hit.
-They need no display and take about a minute.
+They need no display and take about a minute. RAM starts with random values, as it
+does on a console.
 
 ```sh
 python3 -m unittest discover tests
