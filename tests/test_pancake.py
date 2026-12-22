@@ -123,5 +123,47 @@ class Pancake(unittest.TestCase):
         self.assertLessEqual(self.late, 2, "the game lagged")
 
 
+class Rat(unittest.TestCase):
+    CHEER, SLUMP = 3, 9
+
+    def play(self, plan):
+        """Return what the rat does after each hit, and check its tiles."""
+        with Game() as game:
+            game.to_game_select()
+            game.start_game(PANCAKE)
+            memory = game.pb.memory
+            tiles = lambda: (memory[0x8000:0x8100], memory[0x8400:0x8680])
+            before = tiles()
+            self.assertTrue(any(before[1]))
+            pose = game.address("wActorCelOverrideTable")
+            poses = {}
+
+            def watch(game):
+                if game.read("hTransitionState") == 0:
+                    cel = memory[pose]
+                    # A pose starts at its first cel
+                    if cel in (self.CHEER, self.SLUMP):
+                        poses[game.read("hNextHitNumber")] = cel
+            game.on_frame = watch
+            game.play(plan)
+            self.assertEqual(tiles(), before)
+            return poses
+
+    def test_cheers_for_perfect_flips(self):
+        self.assertEqual(set(self.play(on_time).values()), {self.CHEER})
+
+    def test_does_nothing_for_ok_flips(self):
+        self.assertEqual(self.play(lambda index, keys: [(-5, keys)]), {})
+
+    def test_slumps_for_missed_flips(self):
+        poses = self.play(lambda index, keys: [])
+        self.assertEqual(set(poses.values()), {self.SLUMP})
+        self.assertEqual(len(poses), 36)
+
+    def test_slumps_for_bad_flips(self):
+        poses = self.play(lambda index, keys: [(-offset, keys) for offset in (4, 10, 16)])
+        self.assertIn(self.SLUMP, poses.values())
+
+
 if __name__ == "__main__":
     unittest.main()

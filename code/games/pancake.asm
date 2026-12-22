@@ -59,8 +59,23 @@ xGameSetupPancake::
     ld      c, SCRN_Y_B
     call    LCDMemcopyMap
     
+    ; Load the rat's tiles
+    ASSERT BANK(xRatTiles) == BANK(@)
+    ld      de, xRatTiles
+    ld      hl, $8000
+    ld      bc, ACTOR_RESERVED_TILE_COUNT * 16
+    rst     LCDMemcopy
+    ld      hl, $8000 + RAT_TILES_2 * 16
+    ld      bc, xRatTiles.end - xRatTiles - ACTOR_RESERVED_TILE_COUNT * 16
+    rst     LCDMemcopy
+    
+    ; Create the rat, which has to be the first actor to use those tiles
+    ASSERT BANK(xActorRatDefinition) == BANK(@)
+    ld      de, xActorRatDefinition
+    call    ActorNew
+    
     ; Enable tile streaming
-    ; a = 1
+    ld      a, 1
     ldh     [hTileStreamingEnable], a
     
     ; No pancake is waiting on the counter
@@ -104,6 +119,10 @@ xBackgroundTiles8800:
 ; cel of it being flipped
 xMap:
     INCBIN "res/pancake/background.bg.tilemap"
+
+xRatTiles:
+    INCBIN "res/pancake/rat.obj.2bpp"
+.end
 
 xGamePancake::
     rst     WaitVBlank
@@ -207,6 +226,33 @@ xGamePancake::
     xor     a, LCDCF_BG9800 ^ LCDCF_BG9C00
     ldh     [hLCDC], a
     ret
+
+xActorRatDefinition:
+    DB ACTOR_RAT
+    DB RAT_X, RAT_Y
+    DB 0, 0
+
+; Cheer for a Perfect flip, and slump for a Bad or missed one
+xActorRat::
+    ldh     a, [hNewKeys]
+    ASSERT PADB_A == 0
+    rra     ; Move bit 0 to carry
+    jr      nc, .noFlip
+    ldh     a, [hLastHitRating]
+    ASSERT HIT_BAD == 0
+    and     a, a
+    jr      z, .slump
+    ASSERT HIT_OK == 1 && HIT_PERFECT == 2
+    dec     a
+    ret     z
+    ld      a, CEL_RAT_CHEER
+    jp      ActorSetAnimationOverride
+.noFlip
+    call    IsHitMissed
+    ret     nz
+.slump
+    ld      a, CEL_RAT_SLUMP
+    jp      ActorSetAnimationOverride
 
 xActorSteamDefinition:
     DB ACTOR_STEAM

@@ -479,25 +479,8 @@ xActorSeagullPlayer::
     ret
 
 xActorSeagullNoSquawk:
-    ; If the player missed this hit (is late enough), switch to the
-    ; missed note reaction
-    ldh     a, [hLastHit.low]
-    cp      a, HIT_MISS_DELAY
+    call    IsHitMissed
     ret     nz
-    ldh     a, [hLastHit.high]
-    ASSERT HIGH(HIT_MISS_DELAY) == 0
-    and     a, a
-    ret     nz
-    
-    ; It's late enough, but did the player already get an OK or Perfect
-    ; squawk?
-    ldh     a, [hNextHitNumber]
-    ld      e, a
-    ldh     a, [hLastRatedHitNumber]
-    inc     a       ; Comparing with next hit number
-    cp      a, e
-    ; The player already made this hit -> they're not late
-    ret     nc
     
     ; Switch to the missed note reaction
     ld      a, CEL_SEAGULL_MISSED_NOTE

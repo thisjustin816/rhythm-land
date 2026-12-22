@@ -497,3 +497,31 @@ SetNextHit:
     ; a = 0
     ldh     [hHitTableBank], a
     jr      .finished
+
+SECTION "Engine Missed Hit Check", ROM0
+
+; Check if the player just missed a hit
+; @return   zf  Set on the one frame that it gets too late for a hit that the
+;               player didn't get an OK or a Perfect on
+IsHitMissed::
+    ldh     a, [hLastHit.low]
+    cp      a, HIT_MISS_DELAY
+    ret     nz
+    ldh     a, [hLastHit.high]
+    ASSERT HIGH(HIT_MISS_DELAY) == 0
+    and     a, a
+    ret     nz
+    
+    ldh     a, [hNextHitNumber]
+    ld      e, a
+    ldh     a, [hLastRatedHitNumber]
+    inc     a       ; Comparing with next hit number
+    cp      a, e
+    ; hNextHitNumber > hLastRatedHitNumber + 1 -> nothing was rated
+    jr      nc, .notMissed
+    xor     a, a
+    ret
+.notMissed
+    ; Clear zf
+    or      a, 1
+    ret

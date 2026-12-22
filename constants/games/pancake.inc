@@ -42,3 +42,10 @@ DEF PAN_FLIP_CEL_TIME EQU 4
 ; Rows of the background that have the pan in them
 DEF PAN_TILE_Y EQU 4
 DEF PAN_HEIGHT EQU 10
+
+; The rat watches from the back of the counter
+DEF RAT_X EQU 117
+DEF RAT_Y EQU 12
+; Its tiles that don't fit in the first actor's reserved tiles come after the
+; reserved tiles of the most actors there can be besides it
+DEF RAT_TILES_2 EQU $40

@@ -67,6 +67,11 @@ The pan is drawn on whichever background map isn't being shown, and then that ma
 is shown. The transition uses the second map for its wipe, so a game that needs
 that map has to wait for the transition to finish before loading it.
 
+`rat.obj.png` has the 8x16 tiles of seven of the pictures in `Pancake mouse.aseprite`,
+without repeats. The rat cheers for a Perfect flip and slumps for a Bad or missed
+one. It's always the first actor, and its tiles stay loaded: the first 16 in that
+actor's reserved tiles, and the rest from tile $40.
+
 ## Seagull Serenade's effects
 
 `music-notes.obj.png` and `angry.obj.png` in `gfx/seagull-serenade/` are the
