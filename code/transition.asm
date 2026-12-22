@@ -59,20 +59,23 @@ TransitionStart::
     ld      hl, $8FF0
     lb      bc, $FF, 16
     call    LCDMemsetSmall
+    ; Stop showing the window's tilemap as the background
+    ldh     a, [hLCDC]
+    and     a, ~LCDCF_BG9C00
+    ldh     [hLCDC], a
+    ldh     [rLCDC], a
     ; Fill window tilemap
     ld      hl, _SCRN1
     ; b = $FF
     ld      c, SCRN_Y_B
     call    LCDMemsetMap
     
-    ; Remove all sprites
-    ; Set all actors to empty
+    ; Remove all actors
+    ; Their objects stay until the transition covers them
     ld      a, ACTOR_EMPTY
     ld      hl, wActorTypeTable
     ld      c, MAX_ACTOR_COUNT
     rst     MemsetSmall
-    ; Hide all existing objects
-    call    HideAllObjects
     
     ; Let the VBlank interrupt handler set up the next LYC value.
     ; All that needs to be done here is actually enable LYC interrupts.
@@ -105,7 +108,7 @@ TransitionUpdate::
     ASSERT TRANSITION_STATE_OUT == 1
     dec     a
     ldh     a, [hTransitionIndex]
-    jr      nz, .transitionIn
+    jp      nz, .transitionIn
     
     ; Transitioning out
     inc     a
@@ -122,6 +125,12 @@ TransitionUpdate::
     ld      a, [hl]
     ldh     [rWX], a
     
+    ; Hide the objects that will be covered next frame, which is when
+    ; this gets to OAM
+    ld      e, l
+    inc     e
+    call    HideCoveredObjects
+    
     ; This must also be called when transitioning in if it cuts into
     ; that time
     ASSERT TRANSITION_MUSIC_FADE_SPEED * 8 <= TRANSITION_DURATION + TRANSITION_DELAY
@@ -130,6 +139,7 @@ TransitionUpdate::
 .covered
     ; The screen is now entirely covered, so setup for the next screen
     ; can be done!
+    call    HideAllObjects
     
     ; Disable all LYC interrupts
     ld      hl, rIE
@@ -250,7 +260,17 @@ TransitionUpdate::
     ld      h, HIGH(TransitionPosTable)
     ld      a, [hl]
     ldh     [rWX], a
-    ret
+    
+    ; Show the objects that will be uncovered next frame
+    ldh     a, [hScratch1]  ; Used by some screens
+    push    af
+    call    ActorsUpdate
+    pop     af
+    ldh     [hScratch1], a
+    ldh     a, [hTransitionIndex]
+    dec     a
+    ld      e, a
+    jp      HideCoveredObjects
 
 .finished
     ; Hide the window
@@ -270,6 +290,52 @@ TransitionUpdate::
     ; No LYC interrupts -> disable them
     ld      hl, rIE
     res     IEB_STAT, [hl]
+    ret
+
+SECTION "Hide Objects Covered by Screen Transition", ROM0
+
+; Objects are drawn over the window, so hide any that touch it
+; @param    e   Transition index
+HideCoveredObjects::
+    ld      hl, wShadowOAM
+.loop
+    ld      a, [hl]
+    and     a, a
+    jr      z, .next
+    ; Find the transition block that the object's last line is in, since
+    ; lower blocks are always more covered
+    dec     a       ; Y - OAM_Y_OFS + 15
+    cp      a, SCRN_Y
+    jr      c, .onScreen
+    ld      a, SCRN_Y - 1
+.onScreen
+    ASSERT TRANSITION_BLOCK_HEIGHT == 8 && TRANSITION_BLOCK_DIFFERENCE == 2
+    rrca
+    rrca
+    and     a, %00111110
+    add     a, e
+    ld      d, TRANSITION_END_POS
+    cp      a, LOW(TransitionPosTable.end)
+    jr      nc, .gotPos
+    ld      c, a
+    ASSERT LOW(TransitionPosTable) == 0
+    ld      b, HIGH(TransitionPosTable)
+    ld      a, [bc]
+    ld      d, a
+.gotPos
+    ; d = WX value
+    inc     l
+    ld      a, [hld]
+    add     a, WX_OFS - OAM_X_OFS + 7
+    cp      a, d
+    jr      c, .next
+    ld      [hl], 0
+.next
+    ld      a, l
+    add     a, sizeof_OAM_ATTRS
+    ld      l, a
+    cp      a, LOW(wShadowOAM.end)
+    jr      nz, .loop
     ret
 
 SECTION "Music Fade Out", ROM0

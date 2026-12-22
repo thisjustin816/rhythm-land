@@ -13,8 +13,9 @@ MFRCODE := SNSD
 TITLE := RHYTHM LAND
 LICENSEE := HB
 OLDLIC := 0x33
-MBC := MBC5
-SRAMSIZE := 0
+MBC := MBC5+RAM+BATTERY
+# 8 KB of SRAM, 1 bank
+SRAMSIZE := 0x02
 
 WARNINGS := all extra
 
@@ -26,6 +27,9 @@ PALFLAGS := -R
 TILEFLAGS := -B 2 -R -T 256
 GFXFLAGS := -u
 res/skater-dude/background.bg.2bpp: GFXFLAGS += -h
+# Streamed in sets, so every tile has to stay where it is in the image
+res/whack-a-soul/%.obj.2bpp: TILEFLAGS += -D
+res/battleship/ship-back-%.obj.2bpp: TILEFLAGS += -D
 
 SRCS := $(wildcard code/*.asm) $(wildcard code/*/*.asm) $(wildcard data/*.asm) $(wildcard data/*/*.asm)
 

@@ -5,6 +5,7 @@ INCLUDE "constants/actors.inc"
 INCLUDE "constants/sfx.inc"
 INCLUDE "constants/transition.inc"
 INCLUDE "constants/screens.inc"
+INCLUDE "constants/how-to.inc"
 
 SECTION UNION "Game Variables", HRAM
 
@@ -17,11 +18,21 @@ ScreenSetupGameSelect::
     ; Set palette
     ld      a, GAME_SELECT_BGP
     ldh     [hBGP], a
+    ld      a, GAME_SELECT_OBP0
+    ldh     [hOBP0], a
+    ld      a, GAME_SELECT_OBP1
+    ldh     [hOBP1], a
     
     ; Reset scroll
     xor     a, a
     ldh     [hSCX], a
     ldh     [hSCY], a
+    
+    ; Turn all channels back on after the jukebox
+    ld      a, $FF
+    ld      [wChannelMask], a
+    ld      a, [wMusicSFXPanning]
+    ldh     [rAUDTERM], a
     
     ; Set appropriate LCDC flags
     ld      a, LCDCF_ON | LCDCF_BG8800 | LCDCF_BG9800 | LCDCF_BGON | LCDCF_OBJ16 | LCDCF_OBJON
@@ -38,7 +49,11 @@ ScreenSetupGameSelect::
     ld      [rROMB0], a
     ld      de, xBackgroundTiles8000
     ld      hl, $8000
-    ld      bc, xBackgroundTiles8000.end - xBackgroundTiles8000
+    ld      bc, 128 * 16
+    rst     LCDMemcopy
+    ; The ones that don't fit before the sprite tiles go at the end
+    ld      hl, $8000 + EXTRA_TILES_START * 16
+    ld      bc, xBackgroundTiles8000.end - (xBackgroundTiles8000 + 128 * 16)
     rst     LCDMemcopy
     
     ; Load sprite tiles
@@ -46,20 +61,37 @@ ScreenSetupGameSelect::
     ld      hl, $8800
     ld      bc, SpriteTiles.end - SpriteTiles
     rst     LCDMemcopy
-    
-    ; Reset current selection
-    ; TODO: Set it to the previously played game. Would probably require
-    ; a separate "current/last game" variable.
-    xor     a, a
-    ldh     [hCurrentSelection], a
+    ASSERT LARGE_MEDAL_TILES_START == $80 + (SpriteTiles.end - SpriteTiles) / 16
+    ld      a, BANK(xMedalTiles)
+    ld      [rROMB0], a
+    ld      de, xMedalTiles
+    ld      bc, xMedalTiles.end - xMedalTiles
+    rst     LCDMemcopy
     
     ; Disable tile streaming
-    ; a = 0
+    xor     a, a
     ldh     [hTileStreamingEnable], a
     
     ; Create cursor actor
     ld      de, ActorCursorDefinition
     call    ActorNew
+    
+    ; Create medal actors
+    ld      de, ActorLargeMedalDefinition
+    call    ActorNew
+    ASSERT ActorSmallMedalDefinitions == ActorLargeMedalDefinition.end
+.smallMedalLoop
+    call    ActorNew
+    ; Show the best rating of the game that this medal is for
+    ld      a, c    ; a = actor index
+    sub     a, FIRST_SMALL_MEDAL_ACTOR
+    call    GetBestRating
+    ld      hl, wActorCelTable
+    add     hl, bc
+    ld      [hl], a
+    ld      a, c
+    cp      a, FIRST_SMALL_MEDAL_ACTOR + GAME_COUNT - 1
+    jr      c, .smallMedalLoop
     
     ; Load background map
     ld      a, BANK(xMap)
@@ -69,8 +101,26 @@ ScreenSetupGameSelect::
     ld      c, SCRN_Y_B
     call    LCDMemcopyMap
     
+    ; Use the right IDs for the tiles at the end
+    ld      hl, _SCRN0 + DESC_TEXT_LINE_COUNT * SCRN_VX_B
+    ASSERT (SCRN_Y_B - DESC_TEXT_LINE_COUNT) * SCRN_VX_B == 256
+    ld      b, 0
+.extraTilesLoop
+    ldh     a, [rSTAT]
+    and     a, STATF_BUSY
+    jr      nz, .extraTilesLoop
+    ld      a, [hl]
+    cp      a, 128
+    jr      c, .notExtra
+    add     a, EXTRA_TILES_START - 128
+    ld      [hl], a
+.notExtra
+    inc     hl
+    dec     b
+    jr      nz, .extraTilesLoop
+    
     ; Set up text engine for game descriptions
-    ld      a, DESC_TEXT_LINE_LENGTH * 8 - 1
+    ld      a, DESC_TEXT_LINE_LENGTH * 8 - 1 - DESC_TEXT_MARGIN
     ld      [wTextLineLength], a
     ld      a, DESC_TEXT_LINE_COUNT
     ld      [wTextNbLines], a
@@ -90,10 +140,8 @@ ScreenSetupGameSelect::
     ld      a, HIGH(vDescTextTiles) & $F0
     ld      [wTextTileBlock], a
     
-    ; Reset current selection
-    ; TODO: Set it to the previously played game. Would probably require
-    ; a separate "current/last game" variable.
-    xor     a, a
+    ; Start on the last selected game
+    ldh     a, [hHowToGame]
     ldh     [hCurrentSelection], a
     jp      UpdateSelection.initial
 
@@ -104,11 +152,45 @@ ActorCursorDefinition:
     DB 0, 0
     DB 0, 0
 
+SECTION "Game Select Medal Actor Definitions", ROM0
+
+ActorLargeMedalDefinition:
+    DB ACTOR_LARGE_MEDAL
+    DB 48, 0
+    DB 0, 0
+.end
+; One for each game, in order of game ID
+ActorSmallMedalDefinitions:
+    DB ACTOR_SMALL_MEDAL
+    DB 65 + SMALL_MEDAL_X, 16 + SMALL_MEDAL_Y
+    DB 0, 0
+    DB ACTOR_SMALL_MEDAL
+    DB 114 + SMALL_MEDAL_X, 16 + SMALL_MEDAL_Y
+    DB 0, 0
+    DB ACTOR_SMALL_MEDAL
+    DB 65 + SMALL_MEDAL_X, 57 + SMALL_MEDAL_Y
+    DB 0, 0
+    DB ACTOR_SMALL_MEDAL
+    DB 114 + SMALL_MEDAL_X, 57 + SMALL_MEDAL_Y
+    DB 0, 0
+    DB ACTOR_SMALL_MEDAL
+    DB 65 + SMALL_MEDAL_X, 98 + SMALL_MEDAL_Y
+    DB 0, 0
+.end
+    ASSERT .end - ActorSmallMedalDefinitions == GAME_COUNT * 5
+
 SECTION "Game Select Screen Sprite Tiles", ROM0
 
-SpriteTiles:
+SpriteTiles::
     INCBIN "res/game-select/cursor.obj.2bpp"
-.end
+.end::
+
+SECTION "Game Select Screen Medal Tiles", ROMX
+
+xMedalTiles::
+    INCBIN "res/game-select/large-medals.obj.2bpp"
+    INCBIN "res/game-select/small-medals.obj.2bpp"
+.end::
 
 SECTION "Game Select Screen Background Tiles for $9000", ROMX
 
@@ -121,6 +203,8 @@ SECTION "Game Select Screen Background Tiles for $8000", ROMX
 xBackgroundTiles8000:
     INCBIN "res/game-select/background-2.bg.2bpp"
 .end
+    ; The transition uses the last tile
+    ASSERT .end - xBackgroundTiles8000 <= (128 + $FF - EXTRA_TILES_START) * 16
 
 SECTION "Game Select Screen Background Map", ROMX
 
@@ -221,22 +305,26 @@ ScreenGameSelect::
     and     a, PADF_A | PADF_START
     jr      z, .loop
     
-    ; Don't allow starting the non-existent game
-    ldh     a, [hCurrentSelection]
-    cp      a, GAME_NOTHING
-    jr      z, ScreenGameSelect
     ; Play start sound effect
     ld      b, SFX_START
     call    SFX_Play
     ; Transition to selected game
+    ASSERT PRACTICE_OFF == 0
+    xor     a, a
+    ldh     [hPracticeState], a
     ldh     a, [hCurrentSelection]
+    ldh     [hHowToGame], a
+    cp      a, SCREEN_JUKEBOX
+    jr      z, .start
+    ld      a, SCREEN_HOW_TO
+.start
     call    TransitionStart
     jr      .loop
 
 .back
     ld      a, SCREEN_TITLE
     call    TransitionStart
-    jr      .loop
+    jp      .loop
 
 SECTION "Game Select Screen Selection", ROM0
 
@@ -367,6 +455,16 @@ UpdateSelection:
     ld      [hl], a
 .doneCel
     
+    ; Show the best rating of the selected game
+    ld      a, b
+    cp      a, GAME_COUNT
+    ld      a, CEL_MEDAL_HIDDEN
+    jr      nc, .setMedal
+    ld      a, b
+    call    GetBestRating
+.setMedal
+    ld      [wActorCelTable + LARGE_MEDAL_ACTOR], a
+    
     ; Get pointer to description text
     ld      a, b    ; a = game number
     add     a, a    ; game number * 2 (Pointer)
@@ -383,6 +481,9 @@ UpdateSelection:
     ; hl = pointer to text
     ld      a, TEXT_NEW_STR
     call    PrintVWFText
+    ld      a, DESC_TEXT_MARGIN
+    ld      [wTextMargin], a
+    ld      [wTextCurPixel], a
     ; Reset pen position
     ld      a, DESC_TEXT_LINE_COUNT
     ld      [wTextRemainingLines], a
@@ -392,7 +493,7 @@ UpdateSelection:
     ld      hl, vDescText
     jp      SetPenPosition
 
-SECTION "Game Select Screen Cursor Position Table", ROM0
+SECTION "Game Select Screen Cursor Position Table", ROM0, ALIGN[4]
 
 CursorPositionTable:
     ;   X,Y    X,Y

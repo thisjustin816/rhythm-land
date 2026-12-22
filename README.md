@@ -5,7 +5,7 @@ Made for [GB Compo 21](https://itch.io/jam/gbcompo21)
 
 ## Building
 Requirements:
-- [RGBDS][rgbds] v0.5.1 or later
+- [RGBDS][rgbds] v0.5.1 or v0.5.2
 - [SuperFamiconv][superfamiconv] `f4b4254` or later
 - [Python 3][python3] and [Pillow][pillow]
 - [GNU Make][make]
@@ -20,12 +20,19 @@ Run `make` in the root directory of the repository to produce the `bin`
 subdirectory, containing `rhythm-land.gb` along with its map and symbol
 files.
 
+[docs/development.md](/docs/development.md) has a script that builds the
+needed tool versions, the hashes of the original ROMs and how to run the
+tests.
+
 ## Credits
 - [martendo][martendo] &mdash; Programming, Music &amp; SFX
 - [Adrian-kwok][Adrian-kwok] &mdash; Art, Design
 - [St&eacute;phane Hockenhull][rv6502] &mdash; [Game Boy Tracker][gb-tracker]
 - [Bob Koon (BlitterObject)][blitterobject] &mdash; [SoundSystem sound driver][soundsystem]
 - [Eldred Habert (ISSOtm)][issotm] &mdash; [gb-vwf text engine][gb-vwf]
+
+The additions after v1.0.1, including the songs for Whack-a-Soul and the Perfect
+rating, were made with AI assistance and aren't the original developers' work.
 
 See [ATTRIBUTION.md](/ATTRIBUTION.md) for more information.
 

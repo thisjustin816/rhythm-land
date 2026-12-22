@@ -1,6 +1,6 @@
 INCLUDE "macros/misc.inc"
 
-SECTION "Rating Screen Tiles Table", ROM0
+SECTION "Rating Screen Tiles Table", ROM0, ALIGN[5]
 
 RatingTilesTable::
     full_pointer xRatingTilesBad
@@ -13,15 +13,13 @@ RatingTilesTable::
     DW SIZEOF("Rating Screen Perfect Tiles")
 .end::
 
-SECTION "Rating Screen Theme Table", ROM0
+SECTION "Rating Screen Theme Table", ROM0, ALIGN[5]
 
 RatingThemeTable::
     full_pointer Inst_Bad, Music_Bad
     full_pointer Inst_OK, Music_OK
     full_pointer Inst_Great, Music_Great
-    ; TODO: Make Perfect theme
-    ; full_pointer Inst_Perfect, Music_Perfect
-    full_pointer Inst_Great, Music_Great
+    full_pointer Inst_Great, Music_Perfect
 .end::
 
 SECTION "Rating Screen Bad Tiles", ROMX
@@ -44,7 +42,7 @@ SECTION "Rating Screen Perfect Tiles", ROMX
 xRatingTilesPerfect:
     INCBIN "res/ratings/perfect.bg.2bpp"
 
-SECTION "Rating Screen Map Table", ROM0
+SECTION "Rating Screen Map Table", ROM0, ALIGN[4]
 
 RatingMapTable::
     full_pointer xRatingMapBad

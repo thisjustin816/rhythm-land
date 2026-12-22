@@ -161,3 +161,28 @@ Inst_Great::
     DW INSTGreat4_CHNL3
     DW INSTGreat5_CHNL3
     DW INSTGreat6_CHNL0
+
+; The Whack-a-Soul theme has a lead and chords of its own, and shares the rest
+
+; A fairground organ
+INSTWhackASoul6_CHNL0:
+    DB $07, $0B, $08
+    DB $0A, $80, $05, $D3
+    DB $01, $80, $00, $03
+    DB $0A, $40, $00, $03
+    DB $0A, $80, $00, $03
+    DB $0A, $40, $02
+; Short chords
+INSTWhackASoul2_CHNL1:
+    DB $07, $0A, $80
+    DB $05, $81, $01, $80
+    DB $02
+
+Inst_WhackASoul::
+    DW INSTGreat_CHNLOFF
+    DW INSTGreat1_CHNL2
+    DW INSTWhackASoul2_CHNL1
+    DW INSTGreat3_CHNL3
+    DW INSTGreat4_CHNL3
+    DW INSTGreat5_CHNL3
+    DW INSTWhackASoul6_CHNL0

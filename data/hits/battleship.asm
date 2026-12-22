@@ -123,3 +123,27 @@ xHitTableBattleship::
     hit 3, PADF_LEFT | PADF_A
     
     DB HITS_END
+
+; The first part of section A
+xHitTableBattleshipPractice::
+    DB PADF_LEFT | PADF_A
+    
+    REDEF FIRST_HIT = 1
+    hit 18, PADF_LEFT
+    hit 4, PADF_A
+    hit 4, PADF_LEFT
+    hit 4, PADF_A
+    hit 4, PADF_LEFT
+    hit 4, PADF_LEFT
+    hit 4, PADF_A
+    hit 4, PADF_A
+    hit 4, PADF_LEFT
+    hit 4, PADF_A
+    hit 4, PADF_A
+    hit 4, PADF_LEFT
+    hit 4, PADF_LEFT
+    hit 4, PADF_A
+    hit 4, PADF_LEFT | PADF_A
+    hit 4, PADF_LEFT | PADF_A
+    
+    DB HITS_END

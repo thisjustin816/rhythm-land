@@ -1,0 +1,36 @@
+; Values of hPracticeState
+RSRESET
+DEF PRACTICE_OFF RB 1
+DEF PRACTICE_ON RB 1
+; Practice is over, and the screen should say how it went
+DEF PRACTICE_PASSED RB 1
+DEF PRACTICE_FAILED RB 1
+
+; Fewer hits than this can be Bad or missed to pass practice
+DEF PRACTICE_MAX_MISSES EQU 3
+
+; The game's name, beside its picture
+DEF HOW_TO_NAME_LINE_LENGTH EQU 10
+DEF HOW_TO_NAME_LINE_COUNT EQU 2
+DEF vHowToName EQU _SCRN0 + 2 * SCRN_VX_B + 9
+
+DEF HOW_TO_TEXT_LINE_LENGTH EQU 16
+DEF HOW_TO_TEXT_LINE_COUNT EQU 7
+DEF vHowToText EQU _SCRN0 + 7 * SCRN_VX_B + 2
+
+; The cursor and medal are the game select screen's
+DEF vHowToTextTiles EQU $8960
+DEF HOW_TO_TEXT_TILES_START EQU LOW(vHowToTextTiles / 16)
+; The transition uses the last tile
+DEF HOW_TO_TEXT_LAST_TILE EQU $FE
+
+DEF HOW_TO_MEDAL_X EQU 130
+DEF HOW_TO_MEDAL_Y EQU 27
+
+DEF HOW_TO_CURSOR_PRACTICE_X EQU 25 - 3
+DEF HOW_TO_CURSOR_PLAY_X EQU 87 - 3
+DEF HOW_TO_CURSOR_Y EQU 116
+
+RSRESET
+DEF HOW_TO_PRACTICE RB 1
+DEF HOW_TO_PLAY RB 1

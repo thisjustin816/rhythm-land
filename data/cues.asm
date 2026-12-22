@@ -1,6 +1,6 @@
 INCLUDE "macros/misc.inc"
 
-SECTION "Cue Subroutine Table", ROM0
+SECTION "Cue Subroutine Table", ROM0, ALIGN[4]
 
 CueRoutineTable::
     full_pointer xCueDangerAlert    ; CUE_DANGER_ALERT

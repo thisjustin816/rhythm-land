@@ -1,21 +1,22 @@
 INCLUDE "constants/charmap.inc"
 INCLUDE "macros/misc.inc"
 
-SECTION "Game Description Text Table", ROM0
+SECTION "Game Description Text Table", ROM0, ALIGN[5]
 
 DescTextTable::
     full_pointer xTextDescSkaterDude
     full_pointer xTextDescPancake
     full_pointer xTextDescBattleship
     full_pointer xTextDescSeagullSerenade
-    full_pointer xTextDescNothing
+    full_pointer xTextDescWhackASoul
     full_pointer xTextDescJukebox
 .end::
 
 SECTION "Skater Dude Game Description", ROMX
 
 xTextDescSkaterDude:
-    DB "Skater Dude\n"
+    DB "Skater\n"
+    DB "Dude\n"
     DB "\n"
     DB "Show off gnarly skateboard tricks on the road by jumping in time.<END>"
 
@@ -40,12 +41,13 @@ xTextDescSeagullSerenade:
     DB "\n"
     DB "Squawk to the music while staying in tune with your seagull trio!<END>"
 
-SECTION "Nothing Description", ROMX
+SECTION "Whack-a-Soul Game Description", ROMX
 
-xTextDescNothing:
-    DB "Sorry! :(\n"
+xTextDescWhackASoul:
+    DB "Whack-\n"
+    DB "a-Soul\n"
     DB "\n"
-    DB "There wasn't enough time to finish this game before the compo deadline.<END>"
+    DB "Bonk the souls that pop out at the fair, in time with the organ!<END>"
 
 SECTION "Jukebox Description", ROMX
 

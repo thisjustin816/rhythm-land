@@ -1,3 +1,5 @@
+IF !DEF(STACK_SIZE)
+
 ; Number of bytes to allocate for the stack
 DEF STACK_SIZE EQU 24 * 2
 
@@ -8,3 +10,5 @@ DEF LCDCB_WIN EQU 5
 
 ; Convert RGBASM Q16.16 fixed point to actor Q5.3 fixed point
 DEF f EQUS " >> (16 - 3)"
+
+ENDC

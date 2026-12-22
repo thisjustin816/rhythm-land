@@ -6,3 +6,6 @@ obj/
 dep/
 # Converted graphics
 res/
+# Locally built RGBDS and SuperFamiconv
+toolchain/
+__pycache__/

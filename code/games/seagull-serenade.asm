@@ -1,6 +1,7 @@
 INCLUDE "constants/hardware.inc"
 INCLUDE "constants/actors.inc"
 INCLUDE "constants/engine.inc"
+INCLUDE "constants/how-to.inc"
 INCLUDE "constants/transition.inc"
 INCLUDE "constants/screens.inc"
 INCLUDE "constants/SoundSystem.inc"
@@ -16,6 +17,11 @@ hEndDelay:
 ; Current position in xSquawkNoteTable, incremented every non-player
 ; squawk
 hSquawkIndex:
+    DS 1
+
+; Last hit that the player made in time, for making a note come out for
+; each one
+hLastNoteHitNumber:
     DS 1
 
 SECTION "Seagull Serenade Game Setup", ROMX
@@ -44,10 +50,16 @@ xGameSetupSeagullSerenade::
     ld      bc, xBackgroundTiles8800.end - xBackgroundTiles8800
     rst     LCDMemcopy
     
-    ; Load background map
+    ; Load the clouds that start off the right side of the screen
+    ; This copies as many columns as the screen has, which wraps around to
+    ; the left side of the next row, so it has to come before the rest
     ASSERT BANK(xMap) == BANK(@)
-    ASSERT xMap == xBackgroundTiles8800.end
-    ; de = xMap
+    ld      de, xMap.clouds
+    ld      hl, _SCRN0 + SCRN_X_B
+    ld      c, CLOUD_HEIGHT
+    call    LCDMemcopyMap
+    ; Load background map
+    ld      de, xMap
     ld      hl, _SCRN0
     ld      c, SCRN_Y_B
     call    LCDMemcopyMap
@@ -71,10 +83,14 @@ xGameSetupSeagullSerenade::
     ; squawk
     ld      a, -1
     ldh     [hSquawkIndex], a
+    ldh     [hLastNoteHitNumber], a
     
     ; Set up game data
     ld      c, BANK(xHitTableSeagullSerenade)
+    ASSERT BANK(xHitTableSeagullSerenadePractice) == BANK(xHitTableSeagullSerenade)
     ld      hl, xHitTableSeagullSerenade
+    ld      de, xHitTableSeagullSerenadePractice
+    call    SelectPracticeData
     jp      EngineInit
 
 xActorSeagullDefinitions:
@@ -99,11 +115,33 @@ xBackgroundTiles8800:
 .end
 
 xMap:
-    INCBIN "res/seagull-serenade/background.bg.tilemap"
+    INCBIN "res/seagull-serenade/background.bg.tilemap", 0, SCRN_Y_B * SCRN_X_B
+.clouds
+    INCBIN "res/seagull-serenade/background.bg.tilemap", SCRN_Y_B * SCRN_X_B
+    ASSERT @ - .clouds == CLOUD_HEIGHT * SCRN_X_B
+
+SECTION "Seagull Serenade Game Extra LYC Interrupt Handler", ROM0
+
+LYCHandlerSeagullSerenade::
+.waitHBlank
+    ldh     a, [rSTAT]
+    ASSERT STATF_HBL == 0
+    and     a, STAT_MODE_MASK
+    jr      nz, .waitHBlank
+    
+    ; Only the clouds scroll
+    ; a = 0
+    ldh     [rSCX], a
+    ret
 
 SECTION "Seagull Serenade Game Loop", ROMX
 
 xGameSeagullSerenade::
+    ; Set up extra LYC interrupts
+    ld      a, LYCTable.seagullSerenade - LYCTable
+    ldh     [hLYCResetIndex], a
+    
+.loop
     rst     WaitVBlank
     
     ldh     a, [hTransitionState]
@@ -116,18 +154,32 @@ xGameSeagullSerenade::
     ldh     a, [hTransitionState]
     ASSERT TRANSITION_STATE_OFF == 0
     and     a, a
-    jr      nz, xGameSeagullSerenade
+    jp      nz, .loop
     
     ; Start music
     ld      c, BANK(Inst_SeagullSerenade)
     ld      de, Inst_SeagullSerenade
     call    Music_PrepareInst
     ld      c, BANK(Music_SeagullSerenade)
-    ld      de, Music_SeagullSerenade
+    ASSERT BANK(Music_SeagullSerenadePractice) == BANK(Music_SeagullSerenade)
+    ld      hl, Music_SeagullSerenade
+    ld      de, Music_SeagullSerenadePractice
+    call    SelectPracticeData
     call    Music_Play
-    jr      xGameSeagullSerenade
+    jp      .loop
 
 .noTransition
+    ; Scroll the clouds
+    ldh     a, [hFrameCounter]
+    ASSERT CLOUD_DELAY & (CLOUD_DELAY - 1) == 0
+    and     a, CLOUD_DELAY - 1
+    jr      nz, .noScroll
+    ldh     a, [hSCX]
+    ASSERT CLOUD_SPEED & 1 == 0
+    add     a, CLOUD_SPEED
+    ldh     [hSCX], a
+.noScroll
+    
     ; Left and Right perform the same action -> combine them into the
     ; Left bit
     ldh     a, [hNewKeys]
@@ -148,33 +200,124 @@ xGameSeagullSerenade::
     jr      z, .squawk
     
 .squawkDone
+    ; Check if the player just made a hit in time
+    ld      hl, hLastNoteHitNumber
+    ldh     a, [hLastRatedHitNumber]
+    cp      a, [hl]
+    call    nz, .playerNote
+    ; Check if the player just missed a hit, in the same way as the
+    ; seagulls do
+    ldh     a, [hLastHit.low]
+    cp      a, HIT_MISS_DELAY
+    jr      nz, .noMiss
+    ldh     a, [hLastHit.high]
+    ASSERT HIGH(HIT_MISS_DELAY) == 0
+    and     a, a
+    jr      nz, .noMiss
+    ldh     a, [hNextHitNumber]
+    ld      e, a
+    ldh     a, [hLastRatedHitNumber]
+    inc     a
+    cp      a, e
+    jr      nc, .noMiss
+    ld      de, xActorAngerDefinition
+    call    ActorNew
+.noMiss
+    
     ld      a, [wMusicPlayState]
     ASSERT MUSIC_STATE_STOPPED == 0
     and     a, a
-    jr      nz, xGameSeagullSerenade
+    jp      nz, .loop
     ldh     a, [hEndDelay]
     dec     a
     ldh     [hEndDelay], a
-    jr      nz, xGameSeagullSerenade
+    jp      nz, .loop
     
     ; Game is over -> go to the overall rating screen
-    ld      a, SCREEN_RATING
-    call    TransitionStart
-    jr      xGameSeagullSerenade
+    call    GameOver
+    jp      .loop
 
 .squawk
     ldh     a, [hSquawkIndex]
     inc     a
     ldh     [hSquawkIndex], a
+    ld      b, 5 * 2
+    call    xSkipPhrase
     add     a, LOW(xSquawkNoteTable)
     ld      l, a
-    ASSERT HIGH(xSquawkNoteTable.end - 1) == HIGH(xSquawkNoteTable)
-    ld      h, HIGH(xSquawkNoteTable)
+    adc     a, HIGH(xSquawkNoteTable)
+    sub     a, l
+    ld      h, a
     
     ld      b, SFX_SEAGULL_SQUAWK
     ld      c, [hl] ; c = note
     call    SFX_Play
+    
+    ; A note comes out of the seagull's beak
+    ld      a, [wMusicSyncData]
+    ld      b, a
+    ld      de, xActorNote1Definition
+    rra     ; Move bit 0 (seagull) to carry
+    jr      nc, .gotSeagull
+    ld      de, xActorNote2Definition
+.gotSeagull
+    ld      a, b
+    srl     a       ; a = type of squawk
+    call    .newNote
     jr      .squawkDone
+
+.playerNote
+    ld      [hl], a
+    ; A Perfect squawk gets a pair of notes
+    ldh     a, [hLastHitRating]
+    cp      a, HIT_PERFECT
+    ld      b, 3
+    jr      z, .gotPlayerNote
+    dec     b       ; High
+    ldh     a, [hLastRatedKeys]
+    bit     PADB_UP, a
+    jr      nz, .gotPlayerNote
+    dec     b       ; Mid
+    bit     PADB_LEFT, a
+    jr      nz, .gotPlayerNote
+    dec     b       ; Low
+.gotPlayerNote
+    ld      a, b
+    ld      de, xActorNote3Definition
+.newNote
+    ld      c, a
+    ld      b, 0
+    ld      hl, xNoteCelTable
+    add     hl, bc
+    ld      a, [hl]
+    push    af
+    call    ActorNew
+    pop     af
+    ld      hl, wActorCelTable
+    add     hl, bc
+    ld      [hl], a
+    ret
+
+; Low, Mid, High, Perfect
+xNoteCelTable:
+    DB CEL_NOTE_HALF, CEL_NOTE_QUARTER, CEL_NOTE_EIGHTH, CEL_NOTE_BEAMED
+
+xActorNote1Definition:
+    DB ACTOR_NOTE
+    DB BEAK_NOTE_1_X, BEAK_NOTE_1_Y
+    DB NOTE_SPEED_X, NOTE_SPEED_Y
+xActorNote2Definition:
+    DB ACTOR_NOTE
+    DB BEAK_NOTE_2_X, BEAK_NOTE_2_Y
+    DB NOTE_SPEED_X, NOTE_SPEED_Y
+xActorNote3Definition:
+    DB ACTOR_NOTE
+    DB BEAK_NOTE_3_X, BEAK_NOTE_3_Y
+    DB -NOTE_SPEED_X, NOTE_SPEED_Y
+xActorAngerDefinition:
+    DB ACTOR_ANGER
+    DB 0, 0
+    DB 0, 0
 
 xSquawkNoteTable:
     ; Seagull 1, Seagull 2
@@ -206,6 +349,23 @@ xSquawkNoteTable:
     DB G_6, G_6
     DB F_6, F_6
 .end
+
+; Practice goes from the first phrase to the third, so skip the notes of the
+; second
+; @param    a   Position in the notes
+; @param    b   Number of positions in each of the first phrases
+; @return   a   Position in the whole game's notes
+xSkipPhrase:
+    cp      a, b
+    ret     c
+    ld      l, a
+    ldh     a, [hPracticeState]
+    ASSERT PRACTICE_ON == 1
+    dec     a
+    ld      a, l
+    ret     nz
+    add     a, b
+    ret
 
 SECTION "Seagull Serenade Seagull Actors", ROMX
 
@@ -293,6 +453,9 @@ xActorSeagullPlayer::
     call    ActorSetAnimationOverride
 .playSFX
     ldh     a, [hLastPlayerHitNumber]
+    ld      b, 5
+    ASSERT BANK(xSkipPhrase) == BANK(@)
+    call    xSkipPhrase
     ld      d, a
     add     a, a    ; hit number * 2
     add     a, d    ; hit number * 3
@@ -316,25 +479,8 @@ xActorSeagullPlayer::
     ret
 
 xActorSeagullNoSquawk:
-    ; If the player missed this hit (is late enough), switch to the
-    ; missed note reaction
-    ldh     a, [hLastHit.low]
-    cp      a, HIT_MISS_DELAY
+    call    IsHitMissed
     ret     nz
-    ldh     a, [hLastHit.high]
-    ASSERT HIGH(HIT_MISS_DELAY) == 0
-    and     a, a
-    ret     nz
-    
-    ; It's late enough, but did the player already get an OK or Perfect
-    ; squawk?
-    ldh     a, [hNextHitNumber]
-    ld      e, a
-    ldh     a, [hLastRatedHitNumber]
-    inc     a       ; Comparing with next hit number
-    cp      a, e
-    ; The player already made this hit -> they're not late
-    ret     nc
     
     ; Switch to the missed note reaction
     ld      a, CEL_SEAGULL_MISSED_NOTE

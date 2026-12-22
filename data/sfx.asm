@@ -13,6 +13,19 @@ SFX_Table::
     DW SFX8_CHNL0, 0, 0, 0
     DW SFX9_CHNL0, 0, 0, 0
     DW 0, 0, 0, SFX10_CHNL3
+    DW SFX11_CHNL0, 0, 0, 0
+    DW SFX12_CHNL0, 0, 0, 0
+    DW SFX13_CHNL0, 0, 0, 0
+    DW SFX14_CHNL0, 0, 0, 0
+    DW SFX15_CHNL0, 0, 0, 0
+    DW 0, 0, 0, SFX16_CHNL3
+    DW SFX17_CHNL0, 0, 0, 0
+    DW SFX18_CHNL0, 0, 0, 0
+    DW SFX19_CHNL0, 0, 0, 0
+    DW SFX20_CHNL0, 0, 0, 0
+    DW SFX21_CHNL0, 0, 0, SFX21_CHNL3
+    DW 0, 0, 0, SFX22_CHNL3
+    DW 0, 0, 0, SFX23_CHNL3
 
 SFX1_CHNL0:
     DB $07, $0B, $1F
@@ -187,3 +200,112 @@ SFX10_CHNL3:
     DB $00, $01, $0A, $33
     DB $05, $E2, $01, $80
     DB $00, $12, $02
+
+; Not made with the tracker: two short notes that say which side a boat is
+; coming from by their pitch, and by where they are in stereo
+; Left: C6, C6
+SFX11_CHNL0:
+    DB $09, $0B, $08, $0A
+    DB $40, $05, $C1, $04
+    DB $83, $87, $00, $04
+    DB $05, $C1, $04, $83
+    DB $87, $00, $04, $00
+    DB $04, $05, $00, $01
+    DB $80, $02
+; Right: G6, G6
+SFX12_CHNL0:
+    DB $08, $0B, $08, $0A
+    DB $40, $05, $C1, $04
+    DB $AC, $87, $00, $04
+    DB $05, $C1, $04, $AC
+    DB $87, $00, $04, $00
+    DB $04, $05, $00, $01
+    DB $80, $02
+; Both: C6, G6
+SFX13_CHNL0:
+    DB $07, $0B, $08, $0A
+    DB $40, $05, $C1, $04
+    DB $83, $87, $00, $04
+    DB $05, $C1, $04, $AC
+    DB $87, $00, $04, $00
+    DB $04, $05, $00, $01
+    DB $80, $02
+
+; An OK flip: the first half of the Perfect flip's rise, without its ring
+SFX14_CHNL0:
+    DB $07, $0B, $08, $0A
+    DB $80, $05, $F1, $04
+    DB $C2, $86, $00, $02
+    DB $04, $04, $87, $00
+    DB $04, $05, $00, $01
+    DB $80, $02
+; A Bad flip: a low fall instead of a rise
+SFX15_CHNL0:
+    DB $07, $0B, $08, $0A
+    DB $80, $05, $F2, $04
+    DB $C2, $86, $00, $02
+    DB $04, $0B, $86, $00
+    DB $02, $04, $D7, $84
+    DB $00, $02, $04, $63
+    DB $83, $00, $0A, $05
+    DB $00, $01, $80, $02
+; A kitchen timer's ring before each flip. The noise channel's short pattern
+; makes a pitch, here going between about C7 and C8, which stands out from the
+; sizzling that the music plays on that channel all the time.
+SFX16_CHNL3:
+    DB $07, $0A, $09, $05
+    DB $A3, $01, $80, $00
+    DB $02, $0A, $08, $05
+    DB $A3, $01, $80, $00
+    DB $02, $0A, $09, $05
+    DB $A3, $01, $80, $00
+    DB $02, $0A, $08, $05
+    DB $A3, $01, $80, $00
+    DB $02, $0A, $09, $05
+    DB $92, $01, $80, $00
+    DB $06, $05, $00, $01
+    DB $80, $02
+
+; A soul's two notes, one when it peeks out of its hole and one an octave
+; higher when it comes up. Like the boats' notes, the pitch and the place in
+; stereo say which side it's on.
+; Far: A5, A6
+SFX17_CHNL0:
+    DB $09, $0B, $08, $0A, $80
+    DB $05, $A1, $04, $6B, $87, $00, 8
+    DB $05, $00, $01, $80, $02
+SFX19_CHNL0:
+    DB $09, $0B, $08, $0A, $80
+    DB $05, $C1, $04, $B6, $87, $00, 8
+    DB $05, $00, $01, $80, $02
+; Near: E6, E7
+SFX18_CHNL0:
+    DB $08, $0B, $08, $0A, $80
+    DB $05, $A1, $04, $9D, $87, $00, 8
+    DB $05, $00, $01, $80, $02
+SFX20_CHNL0:
+    DB $08, $0B, $08, $0A, $80
+    DB $05, $C1, $04, $CE, $87, $00, 8
+    DB $05, $00, $01, $80, $02
+
+; A Perfect whack: the hammer's thud, and a ring over it
+SFX21_CHNL0:
+    DB $07, $0B, $08, $0A, $80
+    DB $05, $E1, $04, $06, $87, $00, 2
+    DB $05, $E1, $04, $39, $87, $00, 2
+    DB $05, $E1, $04, $6B, $87, $00, 2
+    DB $05, $E1, $04, $B6, $87, $00, 8
+    DB $05, $00, $01, $80, $02
+SFX21_CHNL3:
+    DB $07, $0A, $5C, $05, $F1, $01, $80, $00, 2
+    DB $0A, $44, $05, $C1, $01, $80, $00, 8
+    DB $05, $00, $01, $80, $02
+; An OK whack: only a duller thud
+SFX22_CHNL3:
+    DB $07, $0A, $64, $05, $C1, $01, $80, $00, 8
+    DB $05, $00, $01, $80, $02
+; A swing at nothing
+SFX23_CHNL3:
+    DB $07, $0A, $24, $05, $61, $01, $80, $00, 2
+    DB $0A, $14, $05, $51, $01, $80, $00, 4
+    DB $05, $00, $01, $80, $02

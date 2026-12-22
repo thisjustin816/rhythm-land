@@ -6,6 +6,7 @@ DEF RATING_OK_MIN EQU 6
 ; Percentage score 80-99 -> Great
 DEF RATING_GREAT_MIN EQU 8
 ; Percentage score 100 -> Perfect
+DEF RATING_PERFECT_MIN EQU 10
 
 ; Rating type IDs, just for the order of the rating text pointer table
 RSRESET
@@ -14,6 +15,16 @@ DEF RATING_OK RB 1
 DEF RATING_GREAT RB 1
 DEF RATING_PERFECT RB 1
 DEF RATING_TYPE_COUNT EQU _RS
+
+; Best rating IDs, as saved: 0 if the game hasn't been played yet, or the
+; best rating's type ID + 1
+RSRESET
+DEF BEST_RATING_NONE RB 1
+DEF BEST_RATING_BAD RB 1
+DEF BEST_RATING_OK RB 1
+DEF BEST_RATING_GREAT RB 1
+DEF BEST_RATING_PERFECT RB 1
+DEF BEST_RATING_COUNT EQU _RS
 
 ; Rating screen
 

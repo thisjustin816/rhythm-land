@@ -2,6 +2,8 @@ INCLUDE "constants/hardware.inc"
 INCLUDE "constants/interrupts.inc"
 INCLUDE "constants/games/skater-dude.inc"
 INCLUDE "constants/game-select.inc"
+INCLUDE "constants/games/seagull-serenade.inc"
+INCLUDE "constants/title.inc"
 
 SECTION "LYC Value Table", ROM0, ALIGN[8]
 
@@ -18,5 +20,12 @@ LYCTable::
     DB LYC_FRAME_END
 .gameSelect::
     DB GAME_SELECT_LYC
+    DB LYC_FRAME_END
+.seagullSerenade::
+    DB CLOUD_LYC
+    DB LYC_FRAME_END
+.title::
+    DB TITLE_BOUNCE_TOP_LYC
+    DB TITLE_BOUNCE_BOTTOM_LYC
     DB LYC_FRAME_END
 .end::

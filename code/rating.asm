@@ -61,94 +61,17 @@ ScreenSetupRating::
     xor     a, a
     ldh     [hLetterSFXFlipFlop], a
     
-    ; Next hit number after the last is the total number of hits in the
-    ; current game
-    ldh     a, [hNextHitNumber]
-    ld      d, a    ; Save for calculating missed hit count
-    add     a, a    ; Double total to give weights in 1/2s
-    ld      c, a    ; c = denominator
-    
-    ; Miss: Weight -1
-    ld      hl, hHitPerfectCount
-    ld      a, [hld]
-    ASSERT hHitOKCount == hHitPerfectCount - 1
-    add     a, [hl]
-    ASSERT hHitBadCount == hHitOKCount - 1
-    dec     l
-    add     a, [hl]
-    ; a = Perfects + OKs + Bads
-    cpl
-    inc     a
-    ; a = -(Perfects + OKs + Bads)
-    add     a, d
-    ; a = Total - Perfects - OKs - Bads = Misses
-    add     a, a    ; Weight 1
-    cpl
-    inc     a       ; Weight -1
-    
-    ; OK: Weight 0.5
-    ASSERT hHitOKCount == hHitBadCount + 1
-    inc     l
-    add     a, [hl]
-    
-    ASSERT hHitPerfectCount == hHitOKCount + 1
-    inc     l
-    ; Perfect: Weight 1
-    add     a, [hl]
-    add     a, [hl]
-    
-    ld      l, LOW(hHitBadCount)
-    ld      e, a
-    ; Bad: Weight -0.5
-    ld      a, [hld]
-    cpl
-    inc     a
-    ld      b, RATING_BAD
-    ; If there are 0 Bads, the carry won't be set
-    jr      z, .noCarry
-    add     a, e    ; Weighted Bads + Total
-    ; Check for negative underflow
-    jr      nc, .gotRating
-    DB      $30     ; jr nc, e8 to consume the next byte
-.noCarry
-    add     a, e
-    ; Score is negative -> go straight to Bad
-    rlca    ; Copy bit 7 (sign) to carry
-    jr      c, .gotRating
-    
-    ; Numerator must be less than denominator, but that's fine since
-    ; it'll be 100 anyway
-    rrca    ; Undo rlca
-    cp      a, c
-    ld      b, RATING_PERFECT
-    jr      nc, .gotRating
-    
-    ld      b, a
-    ; b = numerator, c = denominator
-    call    CalcPercentDigit
-    ; a = tens digit
-    
-    ld      b, RATING_BAD
-    cp      a, RATING_OK_MIN
-    jr      c, .gotRating
-    
-    ASSERT RATING_OK == RATING_BAD + 1
-    inc     b
-    cp      a, RATING_GREAT_MIN
-    jr      c, .gotRating
-    
-    ASSERT RATING_GREAT == RATING_OK + 1
-    inc     b
-
-; @param    b   Rating type ID
-.gotRating
+    call    CalcRating
     ; Save rating type ID for drawing the graphic later on
     ld      a, b
     ldh     [hRatingType], a
+    ldh     a, [hCurrentScreen]
+    call    SaveRating
     
     ; Load appropriate background tiles
     ; Find pointer to tile data
-    ; a = rating type
+    ldh     a, [hRatingType]
+    ld      b, a
     add     a, a    ; rating type * 2 (Pointer)
     add     a, a    ; rating type * 4 (Length)
     add     a, b    ; rating type * 5 (+Bank)
@@ -350,53 +273,108 @@ ScreenRating::
     call    TransitionStart
     jr      .wait
 
-SECTION "Percentage Calculation", ROM0
+SECTION "Overall Rating Calculation", ROM0
 
-; Original code copyright (c) 2018 Damian Yerrick (PinoBatch)
-; Taken from Libbet and the Magic Floor: <https://github.com/pinobatch/libbet>
-; Formatting modified in this file.
-; See ATTRIBUTION.md for more information.
+; Rate the player's performance in a game from their hit rating counts
+; Every key of every hit is worth 1 if it was Perfect, 1/2 if OK, -1/2
+; if Bad, and -1 if missed. The rating depends on what percentage the
+; sum of those is of the total number of keys.
+; @return   b   Rating type ID
+CalcRating:
+    ; The score is calculated in 1/2s
+    ld      b, 0
+    ; Perfect: Weight 1
+    ldh     a, [hHitPerfectCount]
+    ld      e, a
+    ld      l, a
+    ld      h, b
+    add     hl, hl
+    ; OK: Weight 0.5
+    ldh     a, [hHitOKCount]
+    ld      c, a
+    add     hl, bc
+    
+    ; Missed keys = Total - Perfects - OKs - Bads
+    ; Bads from pressing keys when there was nothing to hit can bring
+    ; this below 0, in which case there's nothing left to have missed
+    ldh     a, [hHitKeyTotal]
+    sub     a, e    ; e = Perfects
+    jr      c, .noMisses
+    sub     a, c    ; c = OKs
+    jr      c, .noMisses
+    ld      e, a
+    ldh     a, [hHitBadCount]
+    ld      c, a
+    ld      a, e
+    sub     a, c    ; c = Bads
+    jr      nc, .gotMisses
+.noMisses
+    xor     a, a
+.gotMisses
+    
+    ; Miss: Weight -1
+    push    hl
+    ld      l, a
+    ld      h, b
+    add     hl, hl
+    ; Bad: Weight -0.5
+    ldh     a, [hHitBadCount]
+    ld      c, a
+    add     hl, bc
+    ld      e, l
+    ld      d, h
+    pop     hl
+    call    SubtractDE
+    ld      b, RATING_BAD
+    ; Score is negative -> go straight to Bad
+    ret     c
+    
+    ; Percentage = Score / (Total * 2) * 100, so to reach a tens digit:
+    ;   Score * 10 >= Digit * Total * 2
+    ;   Score * 5 >= Digit * Total
+    ld      e, l
+    ld      d, h
+    add     hl, hl
+    add     hl, hl
+    add     hl, de
+    
+    ldh     a, [hHitKeyTotal]
+    ld      e, a
+    ld      d, 0
+    ld      a, RATING_OK_MIN
+    call    .subtractTotal
+    ret     c
+    ASSERT RATING_OK == RATING_BAD + 1
+    inc     b
+    ld      a, RATING_GREAT_MIN - RATING_OK_MIN
+    call    .subtractTotal
+    ret     c
+    ASSERT RATING_GREAT == RATING_OK + 1
+    inc     b
+    ld      a, RATING_PERFECT_MIN - RATING_GREAT_MIN
+    call    .subtractTotal
+    ret     c
+    ASSERT RATING_PERFECT == RATING_GREAT + 1
+    inc     b
+    ret
 
-; Calculates one digit of converting a fraction to a percentage
-; @param    b   Numerator, less than c
-; @param    c   Denominator, greater than 0
-; @return   a   floor(10 * b / c)
-; @return   b   10 * b % c
-CalcPercentDigit::
-    ld      de, $1000
-    
-    ; Bit 3: A.E = B * 1.25
-    ld      a, b
-    srl     a
-    rr      e
-    srl     a
-    rr      e
-    add     a, b
-    jr      .firstCarry
-    
-    ; Bits 2-0: mul A.E by 2
-.bitLoop
-    rl      e
-    adc     a
-.firstCarry
-    jr      c, .sub
-    cp      a, c
-    jr      c, .noSub
-.sub
-    ; Usually A >= C so subtracting C won't borrow. But if we arrived
-    ; via .sub, A > 256 so even though 256 + A >= C, A < C.
-    sub     a, c
-    and     a, a
-.noSub
-    rl      d
-    jr      nc, .bitLoop
-    
-    ld      b, a
-    ; Binary to decimal subtracts if trial subtraction has no borrow.
-    ; 6502/ARM carry: 0: borrow; 1: no borrow
-    ; 8080 carry: 1: borrow; 0: no borrow
-    ; The 6502 interpretation is more convenient for binary to decimal
-    ; conversion, so convert to 6502 discipline
-    ld      a, $0F
-    xor     a, d
+; Subtract DE from HL A times, stopping early if HL goes below 0
+.subtractTotal
+    ld      c, a
+.subtractLoop
+    call    SubtractDE
+    ret     c
+    dec     c
+    jr      nz, .subtractLoop
+    ret
+
+; @return   hl      hl - de
+; @return   carry   Set if hl < de
+SubtractDE:
+    ld      a, l
+    sub     a, e
+    ld      l, a
+    ld      a, h
+    sbc     a, d
+    ld      h, a
     ret

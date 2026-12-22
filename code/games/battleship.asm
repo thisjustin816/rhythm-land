@@ -12,6 +12,13 @@ SECTION UNION "Game Variables", HRAM
 hEndDelay:
     DS 1
 
+; Index of the last large explosion created
+hLargeExplosionIndex:
+    DS 1
+; Actor index of the back of the ship, once the ship sails off
+hShipBackActor:
+    DS 1
+
 SECTION "Battleship Game Setup", ROMX
 
 xGameSetupBattleship::
@@ -51,6 +58,7 @@ xGameSetupBattleship::
     ASSERT BATTLESHIP_OCEAN_SIZE * 3 == SCRN_Y_B
     
     ; Load first background map
+    ; The second map has to wait, because the transition is still using it
     ASSERT BANK(xMap1) == BANK(@)
     ASSERT xMap1 == xSpriteTiles.end
     ; de = xMap1
@@ -67,24 +75,6 @@ xGameSetupBattleship::
     ld      de, xMap1
     ld      c, BATTLESHIP_OCEAN_SIZE
     call    LCDMemcopyMap
-    ; Load second background map
-    ASSERT BANK(xMap2) == BANK(@)
-    ASSERT xMap2 == xMap1.end
-    ; de = xMap2
-    ld      hl, _SCRN1
-    ld      c, BATTLESHIP_OCEAN_SIZE
-    call    LCDMemcopyMap
-    ld      de, xMap2
-    ld      c, BATTLESHIP_OCEAN_SIZE
-    call    LCDMemcopyMap
-    ld      de, xMap2
-    ld      c, BATTLESHIP_OCEAN_SIZE
-    call    LCDMemcopyMap
-    ; 1 extra time for scrolling
-    ld      de, xMap2
-    ld      c, BATTLESHIP_OCEAN_SIZE
-    call    LCDMemcopyMap
-    
     ; Create the Ship actor
     ASSERT BANK(xActorShipCannonDefinition) == BANK(@)
     ld      de, xActorShipCannonDefinition
@@ -95,12 +85,28 @@ xGameSetupBattleship::
     call    ActorNew
     
     ; Delay after the music ends
-    ld      a, END_DELAY
+    ld      a, BATTLESHIP_END_DELAY
     ldh     [hEndDelay], a
+    
+    xor     a, a
+    ldh     [hLargeExplosionIndex], a
+    ; Actors other than large explosions don't use tile streaming
+    ldh     [hTileStreamingEnable], a
+    
+    ld      a, BATTLESHIP_CUE_TIME
+    ld      c, BANK(xHitTableBattleship)
+    ASSERT BANK(xHitTableBattleshipPractice) == BANK(xHitTableBattleship)
+    ld      hl, xHitTableBattleship
+    ld      de, xHitTableBattleshipPractice
+    call    SelectPracticeData
+    call    WarningInit
     
     ; Set up game data
     ld      c, BANK(xHitTableBattleship)
+    ASSERT BANK(xHitTableBattleshipPractice) == BANK(xHitTableBattleship)
     ld      hl, xHitTableBattleship
+    ld      de, xHitTableBattleshipPractice
+    call    SelectPracticeData
     jp      EngineInit
 
 xBackgroundTiles:
@@ -127,15 +133,13 @@ xMap2:
 
 xActorShipCannonDefinition:
     DB ACTOR_SHIP_CANNON
-    DB BATTLESHIP_CANNON_X, BATTLESHIP_CANNON_Y
-    DB 0, 0
+    DB BATTLESHIP_CANNON_X, BATTLESHIP_CANNON_Y + BATTLESHIP_START_OFFSET
+    DB 0, BATTLESHIP_START_SPEED
 .end
 xActorShipDefinition:
     DB ACTOR_SHIP
-    DB BATTLESHIP_SHIP_X, BATTLESHIP_SHIP_Y
-    DB 0, 0
-
-SECTION "Battleship Game Loop", ROMX
+    DB BATTLESHIP_SHIP_X, BATTLESHIP_SHIP_Y + BATTLESHIP_START_OFFSET
+    DB 0, BATTLESHIP_START_SPEED
 
 xGameBattleship::
     rst     WaitVBlank
@@ -154,12 +158,24 @@ xGameBattleship::
     and     a, a
     jr      nz, xGameBattleship
     
+    ; Load the second background map, now that the transition is done with
+    ; it, with 1 extra time for scrolling
+    ld      hl, _SCRN1
+    REPT 4
+    ld      de, xMap2
+    ld      c, BATTLESHIP_OCEAN_SIZE
+    call    LCDMemcopyMap
+    ENDR
+    
     ; Start music
     ld      c, BANK(Inst_Battleship)
     ld      de, Inst_Battleship
     call    Music_PrepareInst
     ld      c, BANK(Music_Battleship)
-    ld      de, Music_Battleship
+    ASSERT BANK(Music_BattleshipPractice) == BANK(Music_Battleship)
+    ld      hl, Music_Battleship
+    ld      de, Music_BattleshipPractice
+    call    SelectPracticeData
     call    Music_Play
     jr      xGameBattleship
 
@@ -179,6 +195,23 @@ xGameBattleship::
     call    EngineUpdate
     call    ActorsUpdate
     
+    ; The ship is on its way out once the end delay is over
+    ldh     a, [hEndDelay]
+    and     a, a
+    jr      z, .shipOk
+    ; Stop the ship when it gets into place
+    ld      a, [wActorYPosTable + BATTLESHIP_SHIP_ACTOR]
+    cp      a, BATTLESHIP_SHIP_Y
+    jr      nz, .shipOk
+    xor     a, a
+    ld      [wActorYSpeedTable + BATTLESHIP_SHIP_ACTOR], a
+    ld      [wActorYSpeedTable + BATTLESHIP_CANNON_ACTOR], a
+.shipOk
+    
+    ; Check for warning about a boat
+    call    WarningUpdate
+    call    nz, .cueBoat
+    
     ld      a, [wMusicSyncData]
     ASSERT SYNC_NONE == -1
     inc     a
@@ -193,13 +226,16 @@ xGameBattleship::
 .noBoat
     
     ; Check for shooting the cannon
+    ldh     a, [hEndDelay]
+    and     a, a
+    jr      z, .retShootRight
     ldh     a, [hNewKeys]
     bit     PADB_LEFT, a
-    jr      nz, .shootLeft
+    jp      nz, .shootLeft
 .retShootLeft
     ASSERT PADB_A == 0
     rra     ; Move bit 0 into carry
-    jr      c, .shootRight
+    jp      c, .shootRight
 .retShootRight
     
     ; Scroll the background
@@ -213,25 +249,83 @@ xGameBattleship::
     ASSERT MUSIC_STATE_STOPPED == 0
     and     a, a
     jr      nz, .notOver
+    ldh     a, [hEndDelay]
+    and     a, a
+    jr      z, .sailOff
+    ; The explosions are over by the last few frames
+    cp      a, SHIP_BACK_COPY_COUNT + 1
+    call    c, xCopyShipBackTiles
     ld      hl, hEndDelay
     dec     [hl]
-    jr      nz, .notOver
+    call    z, xCreateShipBack
+    jr      .notOver
+    
+.sailOff
+    ; Sail up off the screen, faster and faster
+    ldh     a, [hFrameCounter]
+    and     a, BATTLESHIP_SAIL_OFF_ACCELERATION - 1
+    jr      nz, .sameSpeed
+    ld      hl, wActorYSpeedTable + BATTLESHIP_SHIP_ACTOR
+    dec     [hl]
+    ld      a, [hl]
+    ld      hl, wActorYSpeedTable + BATTLESHIP_CANNON_ACTOR
+    ld      [hl], a
+    ld      hl, wActorYSpeedTable
+    call    xGetShipBackEntry
+    ld      [hl], a
+.sameSpeed
+    ld      hl, wActorYPosTable
+    call    xGetShipBackEntry
+    ld      a, [hl]
+    cp      a, LOW(-BATTLESHIP_SHIP_HEIGHT)
+    jr      nc, .notOver    ; Partly above the top of the screen
+    cp      a, SCRN_Y + 1
+    jr      c, .notOver     ; On the screen, or just about to be
     
     ; Game is over -> go to the overall rating screen
-    ld      a, SCREEN_RATING
-    call    TransitionStart
-    jr      xGameBattleship
+    call    GameOver
+    jp      xGameBattleship
 
 .notOver
     ; Update the background (ocean waves) every 16 frames
     ldh     a, [hFrameCounter]
     and     a, 15
-    jr      nz, xGameBattleship
+    jp      nz, xGameBattleship
     ; Toggle the background tilemap
     ldh     a, [hLCDC]
     xor     a, LCDCF_BG9800 ^ LCDCF_BG9C00
     ldh     [hLCDC], a
-    jr      xGameBattleship
+    jp      xGameBattleship
+
+.cueBoat
+    ; a = hit keys
+    ld      b, SFX_BOAT_BOTH
+    cp      a, PADF_LEFT | PADF_A
+    jr      z, .gotCueSFX
+    ld      b, SFX_BOAT_LEFT
+    ASSERT PADB_A == 0
+    rra     ; Move bit 0 into carry
+    jr      nc, .gotCueSFX
+    ld      b, SFX_BOAT_RIGHT
+.gotCueSFX
+    push    bc
+    call    SFX_Play
+    pop     bc
+    ld      a, b
+    cp      a, SFX_BOAT_RIGHT
+    jr      z, .cueRight
+    push    bc
+    ASSERT BANK(xActorBoatPeekLeftDefinition) == BANK(@)
+    ld      de, xActorBoatPeekLeftDefinition
+    call    ActorNew
+    pop     bc
+    ld      a, b
+    cp      a, SFX_BOAT_LEFT
+    ret     z
+.cueRight
+    ASSERT BANK(xActorBoatPeekRightDefinition) == BANK(@)
+    ld      de, xActorBoatPeekRightDefinition
+    jp      ActorNew
 
 .boatLeft
     ASSERT BANK(xActorBoatLeftDefinition) == BANK(@)
@@ -261,7 +355,7 @@ xGameBattleship::
     
     ; Restore A with hNewKeys for checking shoot right
     ldh     a, [hNewKeys]
-    jr      .retShootLeft
+    jp      .retShootLeft
 .shootRight
     ASSERT BANK(xActorProjectileRightDefinition) == BANK(@)
     ld      de, xActorProjectileRightDefinition
@@ -273,7 +367,7 @@ xGameBattleship::
     ld      b, SFX_EXPLOSION
     call    SFX_Play
     
-    jr      .retShootRight
+    jp      .retShootRight
 
 xActorBoatLeftDefinition:
     DB ACTOR_BOAT_LEFT
@@ -284,6 +378,15 @@ xActorBoatRightDefinition:
     DB BOAT_RIGHT_X, BOAT_Y
     DB BOAT_SPEED_X, BOAT_SPEED_Y
 
+xActorBoatPeekLeftDefinition:
+    DB ACTOR_BOAT_PEEK
+    DB BOAT_LEFT_X, BOAT_PEEK_Y
+    DB 0, BOAT_PEEK_SPEED_Y
+xActorBoatPeekRightDefinition:
+    DB ACTOR_BOAT_PEEK
+    DB BOAT_RIGHT_X, BOAT_PEEK_Y
+    DB 0, BOAT_PEEK_SPEED_Y
+
 xActorProjectileLeftDefinition:
     DB ACTOR_PROJECTILE
     DB PROJECTILE_X, PROJECTILE_Y
@@ -293,66 +396,202 @@ xActorProjectileRightDefinition:
     DB PROJECTILE_X, PROJECTILE_Y
     DB PROJECTILE_RIGHT_SPEED_X, PROJECTILE_SPEED_Y
 
-SECTION "Battleship Left Boat Actor", ROMX
+; Copy part of the tiles for the back of the ship. All of them at once would take
+; longer than a frame.
+; @param    a   Part number, from SHIP_BACK_COPY_COUNT down to 1
+xCopyShipBackTiles:
+    ; Offset = (a - 1) * SHIP_BACK_COPY_SIZE
+    ld      hl, 0
+    ld      bc, SHIP_BACK_COPY_SIZE
+.offsetLoop
+    dec     a
+    jr      z, .copy
+    add     hl, bc
+    jr      .offsetLoop
+.copy
+    push    hl
+    ld      de, xShipBackTiles
+    add     hl, de
+    ld      d, h
+    ld      e, l
+    pop     hl
+    ld      bc, $8000 + SHIP_BACK_TILES_START * 16
+    add     hl, bc
+    ld      bc, SHIP_BACK_COPY_SIZE
+    rst     LCDMemcopy
+    ret
+
+; Put the back of the ship under the front, just off the screen
+xCreateShipBack:
+    ld      de, xActorShipBackDefinition
+    call    ActorNew
+    ld      a, c
+    ldh     [hShipBackActor], a
+    ; Keep in step with the front
+    ld      a, [wActorCelTable + BATTLESHIP_SHIP_ACTOR]
+    ld      hl, wActorCelTable
+    add     hl, bc
+    ld      [hl], a
+    ld      a, [wActorCelCountdownTable + BATTLESHIP_SHIP_ACTOR]
+    ld      hl, wActorCelCountdownTable
+    add     hl, bc
+    ld      [hl], a
+    ld      a, [wActorYSpeedAccTable + BATTLESHIP_SHIP_ACTOR]
+    ld      hl, wActorYSpeedAccTable
+    add     hl, bc
+    ld      [hl], a
+    ret
+
+xActorShipBackDefinition:
+    DB ACTOR_SHIP_BACK
+    DB BATTLESHIP_SHIP_X, BATTLESHIP_SHIP_Y + BATTLESHIP_SHIP_HEIGHT
+    DB 0, 0
+
+xShipBackTiles:
+    INCBIN "res/battleship/ship-back-obp0.obj.2bpp"
+    INCBIN "res/battleship/ship-back-obp1.obj.2bpp"
+.end
+    ASSERT .end - xShipBackTiles == SHIP_BACK_COPY_COUNT * SHIP_BACK_COPY_SIZE
+    ASSERT .end - xShipBackTiles <= LARGE_EXPLOSION_COUNT * ACTOR_RESERVED_TILE_COUNT * 16
+
+; @param    hl  Actor table
+; @return   hl  Pointer to the entry for the back of the ship
+; @destroys b
+xGetShipBackEntry:
+    ld      b, a
+    ldh     a, [hShipBackActor]
+    add     a, l
+    ld      l, a
+    adc     a, h
+    sub     a, l
+    ld      h, a
+    ld      a, b
+    ret
+
+SECTION "Battleship Boat Actors", ROMX
 
 xActorBoatLeft::
     ; Kill if shot
     ldh     a, [hNewKeys]
     bit     PADB_LEFT, a
     ret     z
-    
-    ; Manually kill before creating new actors
-    ld      hl, wActorTypeTable
-    add     hl, bc
-    ld      [hl], ACTOR_EMPTY
-    ; Create explosion
-    ASSERT BANK(xActorSmallExplosionLeft1Definition) == BANK(@)
-    ld      de, xActorSmallExplosionLeft1Definition
-    call    ActorNew
-    ASSERT BANK(xActorSmallExplosionLeft2Definition) == BANK(@)
-    ld      de, xActorSmallExplosionLeft2Definition
-    call    ActorNew
-    ; Skip update
-    pop     af
-    jp      ActorsUpdate.next
-
-xActorSmallExplosionLeft1Definition:
-    DB ACTOR_SMALL_EXPLOSION
-    DB EXPLOSION_LEFT_X, EXPLOSION_Y
-    DB 0, 0
-xActorSmallExplosionLeft2Definition:
-    DB ACTOR_SMALL_EXPLOSION
-    DB EXPLOSION_LEFT_X + 8, EXPLOSION_Y + 8
-    DB 0, 0
-
-SECTION "Battleship Right Boat Actor", ROMX
+    ld      de, PADF_LEFT << 8 | 0
+    jr      xShootBoat
 
 xActorBoatRight::
     ; Kill if shot
     ldh     a, [hNewKeys]
     bit     PADB_A, a
     ret     z
-    
+    ld      de, PADF_A << 8 | 1
+    ; Fall-through
+
+; Blow up a boat
+; @param    bc  Actor index
+; @param    d   The boat's hit key
+; @param    e   Side (0 = left, 1 = right)
+xShootBoat:
+    push    bc
     ; Manually kill before creating new actors
     ld      hl, wActorTypeTable
     add     hl, bc
     ld      [hl], ACTOR_EMPTY
-    ; Create explosion
-    ASSERT BANK(xActorSmallExplosionRight1Definition) == BANK(@)
-    ld      de, xActorSmallExplosionRight1Definition
+    
+    ; A Perfect shot gets a large explosion
+    ldh     a, [hLastHitRating]
+    cp      a, HIT_PERFECT
+    jr      nz, .small
+    ldh     a, [hLastRatedKeys]
+    and     a, d
+    jr      z, .small
+    
+    ; Use the tiles that haven't been used for the longest
+    ldh     a, [hLargeExplosionIndex]
+    inc     a
+    cp      a, LARGE_EXPLOSION_COUNT
+    jr      c, .indexOk
+    xor     a, a
+.indexOk
+    ldh     [hLargeExplosionIndex], a
+    ld      d, a    ; Save for getting the definition
+    
+    ; Kill any explosion that's still using them
+    add     a, ACTOR_LARGE_EXPLOSION_1
+    ld      hl, wActorTypeTable
+    ld      c, MAX_ACTOR_COUNT
+.killLoop
+    cp      a, [hl]
+    jr      nz, .noKill
+    ld      [hl], ACTOR_EMPTY
+.noKill
+    inc     hl
+    dec     c
+    jr      nz, .killLoop
+    
+    ; Create the explosion
+    ld      a, d
+    add     a, a    ; index * 2
+    add     a, e    ; index * 2 + side
+    ld      d, a
+    add     a, a    ; * 2
+    add     a, a    ; * 4
+    add     a, d    ; * 5 (Definition size)
+    add     a, LOW(xActorLargeExplosionDefinitions)
+    ld      l, a
+    adc     a, HIGH(xActorLargeExplosionDefinitions)
+    sub     a, l
+    ld      h, a
+    push    de
+    ld      d, h
+    ld      e, l
     call    ActorNew
-    ASSERT BANK(xActorSmallExplosionRight2Definition) == BANK(@)
-    ld      de, xActorSmallExplosionRight2Definition
+    pop     de
+    ; When both boats are shot at once, only one explosion's tiles can be
+    ; copied per frame -> keep the right one a frame behind
+    ld      hl, wActorCelCountdownTable
+    add     hl, bc
+    ld      a, [hl]
+    add     a, e
+    ld      [hl], a
+    jr      .done
+    
+.small
+    ld      a, e
+    and     a, a
+    ld      de, xActorSmallExplosionLeftDefinitions
+    jr      z, .gotSmall
+    ld      de, xActorSmallExplosionRightDefinitions
+.gotSmall
     call    ActorNew
+    call    ActorNew
+    
+.done
+    pop     bc
     ; Skip update
     pop     af
     jp      ActorsUpdate.next
 
-xActorSmallExplosionRight1Definition:
+xActorLargeExplosionDefinitions:
+    FOR INDEX, LARGE_EXPLOSION_COUNT
+    DB ACTOR_LARGE_EXPLOSION_1 + INDEX
+    DB EXPLOSION_LEFT_X, LARGE_EXPLOSION_Y
+    DB 0, 0
+    DB ACTOR_LARGE_EXPLOSION_1 + INDEX
+    DB EXPLOSION_RIGHT_X, LARGE_EXPLOSION_Y
+    DB 0, 0
+    ENDR
+
+xActorSmallExplosionLeftDefinitions:
+    DB ACTOR_SMALL_EXPLOSION
+    DB EXPLOSION_LEFT_X, EXPLOSION_Y
+    DB 0, 0
+    DB ACTOR_SMALL_EXPLOSION
+    DB EXPLOSION_LEFT_X + 8, EXPLOSION_Y + 8
+    DB 0, 0
+xActorSmallExplosionRightDefinitions:
     DB ACTOR_SMALL_EXPLOSION
     DB EXPLOSION_RIGHT_X, EXPLOSION_Y
     DB 0, 0
-xActorSmallExplosionRight2Definition:
     DB ACTOR_SMALL_EXPLOSION
     DB EXPLOSION_RIGHT_X + 8, EXPLOSION_Y + 8
     DB 0, 0

@@ -171,7 +171,10 @@ xGameSetupSkaterDude::
     
     ; Set up game data
     ld      c, BANK(xHitTableSkaterDude)
+    ASSERT BANK(xHitTableSkaterDudePractice) == BANK(xHitTableSkaterDude)
     ld      hl, xHitTableSkaterDude
+    ld      de, xHitTableSkaterDudePractice
+    call    SelectPracticeData
     jp      EngineInit
 
 xBackgroundTiles:
@@ -351,7 +354,10 @@ xGameSkaterDude::
     ld      de, Inst_SkaterDude
     call    Music_PrepareInst
     ld      c, BANK(Music_SkaterDude)
-    ld      de, Music_SkaterDude
+    ASSERT BANK(Music_SkaterDudePractice) == BANK(Music_SkaterDude)
+    ld      hl, Music_SkaterDude
+    ld      de, Music_SkaterDudePractice
+    call    SelectPracticeData
     call    Music_Play
     jr      .loop
 
@@ -420,8 +426,7 @@ xGameSkaterDude::
     jr      .loop
 
 .finished
-    ld      a, SCREEN_RATING
-    call    TransitionStart
+    call    GameOver
     jr      .loop
 
 .scroll
@@ -874,6 +879,8 @@ xActorSkaterDude::
     ldh     [hSkaterDudeState], a
     jp      .updateJump
 
+    ; Keep the table on one page
+    ALIGN 4
 xJumpPositionTable:
     DB SKATER_DUDE_Y - SKATER_DUDE_JUMP_HEIGHT * 1/3, 1
     DB SKATER_DUDE_Y - SKATER_DUDE_JUMP_HEIGHT * 2/3, 1

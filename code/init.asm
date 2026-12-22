@@ -3,6 +3,7 @@ INCLUDE "constants/actors.inc"
 INCLUDE "constants/screens.inc"
 INCLUDE "constants/transition.inc"
 INCLUDE "constants/interrupts.inc"
+INCLUDE "constants/how-to.inc"
 
 SECTION "Initialization", ROM0
 
@@ -28,10 +29,13 @@ Initialize::
     ldh     [rSCX], a
     ldh     [hSCY], a
     ldh     [rSCY], a
-    ; TODO: Use a player-reliant seed
-    ldh     [hRandomNumber], a
     ASSERT TRANSITION_STATE_OFF == 0
     ldh     [hTransitionState], a
+    
+    ; The game select screen starts on the first game
+    ldh     [hHowToGame], a
+    ASSERT PRACTICE_OFF == 0
+    ldh     [hPracticeState], a
     
     ldh     [hNewKeys], a
     dec     a       ; a = $FF = all pressed
@@ -134,6 +138,12 @@ Initialize::
     ; accurately
     
 .ignoreBadEmu::
+    call    InitSave
+    ; Seed the random number with the save data check value
+    ld      a, d
+    xor     a, e
+    ldh     [hRandomNumber], a
+    
     ; Starting with the title screen -> set it up
     ld      a, SCREEN_TITLE
     ldh     [hCurrentScreen], a

@@ -63,6 +63,46 @@ VBlankHandler:
     lb      bc, (OAM_COUNT * sizeof_OAM_ATTRS) / DMA_LOOP_CYCLES + 1, LOW(rDMA)
     call    hOAMDMA
     
+    ; Timing-insensitive stuff follows
+    ; A lot of tiles can take longer than VBlank to copy, so LYC interrupts
+    ; have to be able to happen. They return with enough time for the copy.
+    ei
+    
+    ; Read the joypad
+    ; This comes before copying tiles so that it's at the same time every
+    ; frame
+    
+    ; Read D-Pad
+    ld      a, P1F_GET_DPAD
+    call    ReadPadNibble
+    swap    a           ; Move directions to high nibble
+    ld      b, a
+    
+    ; Read buttons
+    ld      a, P1F_GET_BTN
+    call    ReadPadNibble
+    xor     a, b        ; Combine buttons and directions + complement
+    ld      b, a
+    
+    ; Update hNewKeys
+    ldh     a, [hPressedKeys]
+    xor     a, b        ; a = keys that changed state
+    ld      c, a        ; Save for hReleasedKeys
+    and     a, b        ; a = keys that changed to pressed
+    ldh     [hNewKeys], a
+    ; Update hReleasedKeys
+    ld      a, b        ; a = pressed keys
+    cpl                 ; a = unpressed keys
+    and     a, c        ; a = keys that changed to unpressed
+    ldh     [hReleasedKeys], a
+    
+    ld      a, b
+    ldh     [hPressedKeys], a
+    
+    ; Done reading
+    ld      a, P1F_GET_NONE
+    ldh     [rP1], a
+    
     ; Copy any actors' new tiles to VRAM
     ldh     a, [hActorNewTileLength]
     ld      b, a    ; Save in B in case it will be used
@@ -102,42 +142,6 @@ VBlankHandler:
     
 .noNewTiles
     pop     hl
-    
-    ei      ; Timing-insensitive stuff follows
-    
-    ; Read the joypad
-    
-    ; Read D-Pad
-    ld      a, P1F_GET_DPAD
-    call    ReadPadNibble
-    swap    a           ; Move directions to high nibble
-    ld      b, a
-    
-    ; Read buttons
-    ld      a, P1F_GET_BTN
-    call    ReadPadNibble
-    xor     a, b        ; Combine buttons and directions + complement
-    ld      b, a
-    
-    ; Update hNewKeys
-    ldh     a, [hPressedKeys]
-    xor     a, b        ; a = keys that changed state
-    ld      c, a        ; Save for hReleasedKeys
-    and     a, b        ; a = keys that changed to pressed
-    ldh     [hNewKeys], a
-    ; Update hReleasedKeys
-    ld      a, b        ; a = pressed keys
-    cpl                 ; a = unpressed keys
-    and     a, c        ; a = keys that changed to unpressed
-    ldh     [hReleasedKeys], a
-    
-    ld      a, b
-    ldh     [hPressedKeys], a
-    
-    ; Done reading
-    ld      a, P1F_GET_NONE
-    ldh     [rP1], a
-    
     pop     bc
     
     ldh     a, [hVBlankFlag]
