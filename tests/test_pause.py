@@ -6,7 +6,7 @@ import unittest
 from PIL import Image
 
 from harness import (BATTLESHIP, GAME_SELECT, PANCAKE, ROOT, SEAGULL_SERENADE,
-                     SKATER_DUDE, Game, on_time)
+                     SKATER_DUDE, WHACK_A_SOUL, Game, on_time)
 
 PANEL_TOP = 116
 # What each game uses while the panel isn't up can't be one of the panel's tiles
@@ -79,6 +79,9 @@ class PauseTest(unittest.TestCase):
 
     def test_seagull_serenade(self):
         self.check(SEAGULL_SERENADE)
+
+    def test_whack_a_soul(self):
+        self.check(WHACK_A_SOUL)
 
     def test_quit_and_come_back(self):
         with Game() as game:

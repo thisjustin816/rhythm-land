@@ -6,10 +6,9 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from harness import (BAD, BATTLESHIP, GAME_SELECT, JUKEBOX, PANCAKE, PERFECT, RATING,
-                     SEAGULL_SERENADE, SKATER_DUDE, Game, on_time)
+                     SEAGULL_SERENADE, SKATER_DUDE, WHACK_A_SOUL, Game, on_time)
 
-GAMES = (SKATER_DUDE, PANCAKE, BATTLESHIP, SEAGULL_SERENADE)
-NOTHING = 4
+GAMES = (SKATER_DUDE, PANCAKE, BATTLESHIP, SEAGULL_SERENADE, WHACK_A_SOUL)
 NEW, SAVED_BAD, SAVED_OK, SAVED_GREAT, SAVED_PERFECT = range(5)
 
 SRAM = 0xA000
@@ -23,7 +22,8 @@ SMALL_TILES = {NEW: 0x96, SAVED_BAD: None, SAVED_OK: 0x98, SAVED_GREAT: 0x9A,
 
 # Top left corner of the small tags' sprites, and which medals use OBP1
 SMALL_PLACES = {SKATER_DUDE: (101, 34), PANCAKE: (150, 34),
-                BATTLESHIP: (101, 75), SEAGULL_SERENADE: (150, 75)}
+                BATTLESHIP: (101, 75), SEAGULL_SERENADE: (150, 75),
+                WHACK_A_SOUL: (101, 116)}
 LARGE_PLACE = (48, 0)
 DARK_TILES = set(range(0x82, 0x92)) | {0x98, 0x9A}
 
@@ -84,12 +84,12 @@ class Medals(unittest.TestCase):
                 game.to_game_select()
                 self.check_screen(game, SKATER_DUDE, ratings)
                 for key, number in (("right", PANCAKE), ("down", SEAGULL_SERENADE),
-                                    ("left", BATTLESHIP), ("down", NOTHING),
+                                    ("left", BATTLESHIP), ("down", WHACK_A_SOUL),
                                     ("left", JUKEBOX), ("right", SKATER_DUDE)):
                     game.press(key)
                     self.assertEqual(game.read("hCurrentSelection"), number)
                     self.check_screen(game, number, ratings)
-                self.assertEqual(saved(game)[:4], ratings)
+                self.assertEqual(saved(game), ratings)
 
     def test_palettes(self):
         """The title screen's colors used to stay on the cursor."""

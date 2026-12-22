@@ -8,6 +8,7 @@ HowToNameTable::
     full_pointer xTextNamePancake
     full_pointer xTextNameBattleship
     full_pointer xTextNameSeagullSerenade
+    full_pointer xTextNameWhackASoul
 .end::
 
 SECTION "How To Play Text Table", ROM0, ALIGN[6]
@@ -27,6 +28,9 @@ HowToTextTable::
     full_pointer xTextHowToSeagullSerenade
     full_pointer xTextPracticePassedSeagullSerenade
     full_pointer xTextPracticeFailedSeagullSerenade
+    full_pointer xTextHowToWhackASoul
+    full_pointer xTextPracticePassedWhackASoul
+    full_pointer xTextPracticeFailedWhackASoul
 .end::
 
 SECTION "Skater Dude Name", ROMX
@@ -125,6 +129,30 @@ xTextPracticeFailedSeagullSerenade:
     DB "\n"
     DB "If they climb, sing high. If they drop, sing low. If they repeat, so do you.<END>"
 
+SECTION "Whack-a-Soul Name", ROMX
+
+xTextNameWhackASoul:
+    DB "Whack-a-Soul<END>"
+
+SECTION "Whack-a-Soul How To Play Text", ROMX
+
+xTextHowToWhackASoul:
+    DB "The D-Pad whacks the far soul, and A whacks the near one.\n"
+    DB "\n"
+    DB "It peeks, it pops up, then whack it on the third beat.<END>"
+
+SECTION "Whack-a-Soul Practice Passed Text", ROMX
+
+xTextPracticePassedWhackASoul:
+    DB "Nice swing! Step right up and play for real.<END>"
+
+SECTION "Whack-a-Soul Practice Failed Text", ROMX
+
+xTextPracticeFailedWhackASoul:
+    DB "A few souls got away.\n"
+    DB "\n"
+    DB "Low notes are far, and high notes are near. Peek, pop, whack!<END>"
+
 SECTION "How To Play Background Table", ROM0, ALIGN[5]
 
 ; Bank, map and number of tiles
@@ -137,6 +165,8 @@ HowToBackgroundTable::
     DW xHowToMapBattleship.end - xHowToMapBattleship.tiles
     full_pointer xHowToMapSeagullSerenade
     DW xHowToMapSeagullSerenade.end - xHowToMapSeagullSerenade.tiles
+    full_pointer xHowToMapWhackASoul
+    DW xHowToMapWhackASoul.end - xHowToMapWhackASoul.tiles
 .end::
 
 SECTION "Skater Dude How To Play Background", ROMX
@@ -172,5 +202,14 @@ xHowToMapSeagullSerenade:
     INCBIN "res/how-to/seagull-serenade.bg.tilemap"
 .tiles
     INCBIN "res/how-to/seagull-serenade.bg.2bpp"
+.end
+    ASSERT .end - .tiles <= 128 * 16
+
+SECTION "Whack-a-Soul How To Play Background", ROMX
+
+xHowToMapWhackASoul:
+    INCBIN "res/how-to/whack-a-soul.bg.tilemap"
+.tiles
+    INCBIN "res/how-to/whack-a-soul.bg.2bpp"
 .end
     ASSERT .end - .tiles <= 128 * 16

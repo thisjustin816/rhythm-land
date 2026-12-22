@@ -9,7 +9,7 @@ from pyboy import PyBoy
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ROM = os.environ.get("RHYTHM_LAND_ROM", os.path.join(ROOT, "bin", "rhythm-land.gb"))
 
-SKATER_DUDE, PANCAKE, BATTLESHIP, SEAGULL_SERENADE = range(4)
+SKATER_DUDE, PANCAKE, BATTLESHIP, SEAGULL_SERENADE, WHACK_A_SOUL = range(5)
 JUKEBOX, TITLE, GAME_SELECT, RATING, HOW_TO = 5, 6, 7, 8, 9
 BAD, OK, GREAT, PERFECT = range(4)
 

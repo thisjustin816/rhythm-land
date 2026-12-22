@@ -6,7 +6,7 @@ from harness import GAME_SELECT, JUKEBOX, SKATER_DUDE, Game
 
 # In the order they're listed on the wheel
 SONGS = ("Title", "GameSelect", "SkaterDude", "Pancake", "Battleship",
-         "SeagullSerenade", "Bad", "OK", "Great", "Perfect")
+         "SeagullSerenade", "WhackASoul", "Bad", "OK", "Great", "Perfect")
 STOPPED, PLAYING, PAUSED = range(3)
 FOCUS_WHEEL = 6
 BG_MAP = 1 << 3

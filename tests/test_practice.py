@@ -6,13 +6,13 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from harness import (BATTLESHIP, GAME_SELECT, HOW_TO, PANCAKE, RATING,
-                     SEAGULL_SERENADE, SKATER_DUDE, Game, on_time)
+                     SEAGULL_SERENADE, SKATER_DUDE, WHACK_A_SOUL, Game, on_time)
 
 OFF, ON, PASSED, FAILED = range(4)
 PRACTICE, PLAY = range(2)
 # Keys to press in practice, and in the whole game
 KEYS = {SKATER_DUDE: (8, 23), PANCAKE: (10, 36), BATTLESHIP: (18, 136),
-        SEAGULL_SERENADE: (11, 27)}
+        SEAGULL_SERENADE: (11, 27), WHACK_A_SOUL: (12, 60)}
 SQUAWK = 4
 
 
@@ -69,6 +69,9 @@ class Practice(unittest.TestCase):
 
     def test_seagull_serenade(self):
         self.check(SEAGULL_SERENADE)
+
+    def test_whack_a_soul(self):
+        self.check(WHACK_A_SOUL)
 
     def test_b_goes_back(self):
         for number in KEYS:

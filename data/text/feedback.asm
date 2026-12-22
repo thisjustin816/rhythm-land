@@ -17,6 +17,7 @@ RatingTextTable::
     rating_text Pancake
     rating_text Battleship
     rating_text SeagullSerenade
+    rating_text WhackASoul
 .end::
 
 ; Skater Dude
@@ -128,3 +129,30 @@ xTextPerfectSeagullSerenade:
     feedback "Outstanding!"
     feedback "That may be one of the best songs I've ever heard!"
     feedback_last "A fantastic showing. Encore!"
+
+; Whack-a-Soul
+
+SECTION "Whack-a-Soul Game Bad Rating Text", ROMX
+
+xTextBadWhackASoul:
+    feedback "The souls are laughing at you."
+    feedback_last "That table took more hits than they did."
+
+SECTION "Whack-a-Soul Game OK Rating Text", ROMX
+
+xTextOKWhackASoul:
+    feedback "Some of them went back down with a headache."
+    feedback_last "The rest had a lovely day at the fair."
+
+SECTION "Whack-a-Soul Game Great Rating Text", ROMX
+
+xTextGreatWhackASoul:
+    feedback "What an arm!"
+    feedback_last "Hardly a soul got past that hammer."
+
+SECTION "Whack-a-Soul Game Perfect Rating Text", ROMX
+
+xTextPerfectWhackASoul:
+    feedback "Every last soul, right on the head!"
+    feedback "The fair is quiet at last."
+    feedback_last "Pick any prize you like!"

@@ -31,6 +31,9 @@ tests.
 - [Bob Koon (BlitterObject)][blitterobject] &mdash; [SoundSystem sound driver][soundsystem]
 - [Eldred Habert (ISSOtm)][issotm] &mdash; [gb-vwf text engine][gb-vwf]
 
+The additions after v1.0.1, including the songs for Whack-a-Soul and the Perfect
+rating, were made with AI assistance and aren't the original developers' work.
+
 See [ATTRIBUTION.md](/ATTRIBUTION.md) for more information.
 
 [martendo]: https://github.com/martendo

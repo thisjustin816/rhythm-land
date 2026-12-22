@@ -31,6 +31,8 @@ xPauseTiles::
     pause_tiles LCDCF_BG8800, $48, $5F
     ASSERT @ - xPauseTiles == GAME_SEAGULL_SERENADE * (PAUSE_PANEL_TILE_COUNT + 1)
     pause_tiles LCDCF_BG8000, $58, $6F
+    ASSERT @ - xPauseTiles == GAME_WHACK_A_SOUL * (PAUSE_PANEL_TILE_COUNT + 1)
+    pause_tiles LCDCF_BG8000, $68, $7F
 .end::
 
 xPausePanelTiles::

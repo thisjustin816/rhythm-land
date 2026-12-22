@@ -31,7 +31,7 @@ With that toolchain the original source gives these ROMs (SHA-256):
 
 The tests play the built ROM in [PyBoy](https://github.com/Baekalfen/PyBoy)
 2.8.1 (`pip install pyboy`), pressing buttons at exact distances from each hit.
-They need no display and take about 20 seconds.
+They need no display and take about a minute.
 
 ```sh
 python3 -m unittest discover tests
@@ -41,6 +41,12 @@ Set `RHYTHM_LAND_ROM` to test another build. Its `.sym` file has to be beside it
 
 PyBoy shows what the game's code does. It doesn't show how a console's screen,
 speaker or buttons add delay, so timing by feel still needs a real console.
+
+## The v2.0.0 checklist
+
+Everything on the [original checklist](wiki/Rhythm-Land-v2.0.0-Checklist.md) is in
+the game except a different ending for Pancake's theme, which its composer wasn't
+sure about either.
 
 ## Save data
 
@@ -102,6 +108,28 @@ so the explosion can't move much higher. Two explosions, two shots and two boats
 noses take 39 of the 40 sprites. The animation is a little faster than the artist's
 so that it's over when the next boats come in, since there aren't enough sprites for
 both.
+
+## Whack-a-Soul
+
+The game was never started, but its art was finished. The artist's own names for
+the hammer's swings, ASwing and BSwing, and where each one lands are what decided
+how it plays: a near hole for A and a far one for the D-Pad. The D-Pad takes the
+second button's place because B leaves practice.
+
+A soul peeks out, comes up a beat later and has to be whacked a beat after that,
+with a sound for each step. The far soul's sounds are lower. Two hits on one side
+have to be at least two beats apart, since a soul takes that long to come out.
+
+`arm.obj.png` has one row of 8x16 tiles for each picture of the arm, cut from
+`arm-&-hammer.obj.png` where `data/actors/whack a soul arm metasprites.txt` puts
+them. The gaps in the far arm are in the original drawings. `speed-lines.obj.png`
+is `speed-lines-obj.png` moved down 3 pixels, so that its sprites stay clear of the
+rows where the arm and two souls already use most of the 10 sprites that fit on a
+line. When both souls are out during a swing, a few pixels of one of them can still
+be left out.
+
+The souls, the arm and the lines are copied to VRAM as they're needed.
+The song is new. Its instruments are at the end of `data/music/great.asm`.
 
 ## Sprites during a screen transition
 

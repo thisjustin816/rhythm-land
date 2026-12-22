@@ -49,7 +49,11 @@ ScreenSetupGameSelect::
     ld      [rROMB0], a
     ld      de, xBackgroundTiles8000
     ld      hl, $8000
-    ld      bc, xBackgroundTiles8000.end - xBackgroundTiles8000
+    ld      bc, 128 * 16
+    rst     LCDMemcopy
+    ; The ones that don't fit before the sprite tiles go at the end
+    ld      hl, $8000 + EXTRA_TILES_START * 16
+    ld      bc, xBackgroundTiles8000.end - (xBackgroundTiles8000 + 128 * 16)
     rst     LCDMemcopy
     
     ; Load sprite tiles
@@ -86,7 +90,7 @@ ScreenSetupGameSelect::
     add     hl, bc
     ld      [hl], a
     ld      a, c
-    cp      a, FIRST_SMALL_MEDAL_ACTOR + RATED_GAME_COUNT - 1
+    cp      a, FIRST_SMALL_MEDAL_ACTOR + GAME_COUNT - 1
     jr      c, .smallMedalLoop
     
     ; Load background map
@@ -96,6 +100,24 @@ ScreenSetupGameSelect::
     ld      hl, _SCRN0
     ld      c, SCRN_Y_B
     call    LCDMemcopyMap
+    
+    ; Use the right IDs for the tiles at the end
+    ld      hl, _SCRN0 + DESC_TEXT_LINE_COUNT * SCRN_VX_B
+    ASSERT (SCRN_Y_B - DESC_TEXT_LINE_COUNT) * SCRN_VX_B == 256
+    ld      b, 0
+.extraTilesLoop
+    ldh     a, [rSTAT]
+    and     a, STATF_BUSY
+    jr      nz, .extraTilesLoop
+    ld      a, [hl]
+    cp      a, 128
+    jr      c, .notExtra
+    add     a, EXTRA_TILES_START - 128
+    ld      [hl], a
+.notExtra
+    inc     hl
+    dec     b
+    jr      nz, .extraTilesLoop
     
     ; Set up text engine for game descriptions
     ld      a, DESC_TEXT_LINE_LENGTH * 8 - 1
@@ -137,7 +159,7 @@ ActorLargeMedalDefinition:
     DB 48, 0
     DB 0, 0
 .end
-; One for each game with a rating, in order of game ID
+; One for each game, in order of game ID
 ActorSmallMedalDefinitions:
     DB ACTOR_SMALL_MEDAL
     DB 65 + SMALL_MEDAL_X, 16 + SMALL_MEDAL_Y
@@ -151,8 +173,11 @@ ActorSmallMedalDefinitions:
     DB ACTOR_SMALL_MEDAL
     DB 114 + SMALL_MEDAL_X, 57 + SMALL_MEDAL_Y
     DB 0, 0
+    DB ACTOR_SMALL_MEDAL
+    DB 65 + SMALL_MEDAL_X, 98 + SMALL_MEDAL_Y
+    DB 0, 0
 .end
-    ASSERT .end - ActorSmallMedalDefinitions == RATED_GAME_COUNT * 5
+    ASSERT .end - ActorSmallMedalDefinitions == GAME_COUNT * 5
 
 SECTION "Game Select Screen Sprite Tiles", ROM0
 
@@ -178,6 +203,8 @@ SECTION "Game Select Screen Background Tiles for $8000", ROMX
 xBackgroundTiles8000:
     INCBIN "res/game-select/background-2.bg.2bpp"
 .end
+    ; The transition uses the last tile
+    ASSERT .end - xBackgroundTiles8000 <= (128 + $FF - EXTRA_TILES_START) * 16
 
 SECTION "Game Select Screen Background Map", ROMX
 
@@ -278,10 +305,6 @@ ScreenGameSelect::
     and     a, PADF_A | PADF_START
     jr      z, .loop
     
-    ; Don't allow starting the non-existent game
-    ldh     a, [hCurrentSelection]
-    cp      a, GAME_NOTHING
-    jr      z, ScreenGameSelect
     ; Play start sound effect
     ld      b, SFX_START
     call    SFX_Play
@@ -434,7 +457,7 @@ UpdateSelection:
     
     ; Show the best rating of the selected game
     ld      a, b
-    cp      a, RATED_GAME_COUNT
+    cp      a, GAME_COUNT
     ld      a, CEL_MEDAL_HIDDEN
     jr      nc, .setMedal
     ld      a, b

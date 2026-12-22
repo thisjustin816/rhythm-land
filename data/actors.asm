@@ -28,6 +28,9 @@ ActorRoutineTable::
     full_pointer xActorPancake  ; ACTOR_SMALL_PANCAKE
     full_pointer Null   ; ACTOR_STEAM
     full_pointer xActorRat  ; ACTOR_RAT
+    full_pointer xActorArm  ; ACTOR_ARM
+    full_pointer xActorSoul ; ACTOR_SOUL
+    full_pointer Null   ; ACTOR_SPEED_LINES
     full_pointer Null   ; ACTOR_CURSOR
     full_pointer Null   ; ACTOR_SHIP
     full_pointer Null   ; ACTOR_SHIP_CANNON
@@ -71,6 +74,9 @@ ActorAnimationTable::
     full_pointer xActorSmallPancakeAnimation    ; ACTOR_SMALL_PANCAKE
     full_pointer xActorSteamAnimation   ; ACTOR_STEAM
     full_pointer xActorRatAnimation ; ACTOR_RAT
+    full_pointer xActorArmAnimation  ; ACTOR_ARM
+    full_pointer xActorSoulAnimation ; ACTOR_SOUL
+    full_pointer xActorSpeedLinesAnimation   ; ACTOR_SPEED_LINES
     full_pointer xActorCursorAnimation  ; ACTOR_CURSOR
     full_pointer xActorShipAnimation    ; ACTOR_SHIP
     full_pointer xActorShipCannonAnimation  ; ACTOR_SHIP_CANNON
@@ -114,6 +120,9 @@ ActorMetaspriteTable::
     full_pointer xActorSmallPancakeMetasprites  ; ACTOR_SMALL_PANCAKE
     full_pointer xActorSteamMetasprites ; ACTOR_STEAM
     full_pointer xActorRatMetasprites   ; ACTOR_RAT
+    full_pointer xActorArmMetasprites  ; ACTOR_ARM
+    full_pointer xActorSoulMetasprites ; ACTOR_SOUL
+    full_pointer xActorSpeedLinesMetasprites   ; ACTOR_SPEED_LINES
     full_pointer xActorCursorMetasprites    ; ACTOR_CURSOR
     full_pointer xActorShipMetasprites  ; ACTOR_SHIP
     full_pointer xActorShipCannonMetasprites    ; ACTOR_SHIP_CANNON

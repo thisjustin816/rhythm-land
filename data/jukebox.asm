@@ -11,6 +11,7 @@ SongDataTable::
     full_pointer Inst_Pancake, Music_Pancake
     full_pointer Inst_Battleship, Music_Battleship
     full_pointer Inst_SeagullSerenade, Music_SeagullSerenade
+    full_pointer Inst_WhackASoul, Music_WhackASoul
     full_pointer Inst_Bad, Music_Bad
     full_pointer Inst_OK, Music_OK
     full_pointer Inst_Great, Music_Great
