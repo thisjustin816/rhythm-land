@@ -63,53 +63,14 @@ VBlankHandler:
     lb      bc, (OAM_COUNT * sizeof_OAM_ATTRS) / DMA_LOOP_CYCLES + 1, LOW(rDMA)
     call    hOAMDMA
     
-    ; Copy any actors' new tiles to VRAM
-    ldh     a, [hActorNewTileLength]
-    ld      b, a    ; Save in B in case it will be used
-    inc     a
-    jr      z, .noNewTiles
-    
-    ; Get desination
-    ld      hl, hActorTileDest
-    ld      a, [hli]
-    ld      h, [hl]
-    ld      l, a
-    
-    push    de
-    ld      de, wActorTileBuffer
-    
-    ; A lot of tiles take longer than VBlank, so let LYC interrupts happen
-    ; They return with enough time for the copy below
+    ; Timing-insensitive stuff follows
+    ; A lot of tiles can take longer than VBlank to copy, so LYC interrupts
+    ; have to be able to happen. They return with enough time for the copy.
     ei
     
-    ; Copy the tiles to VRAM
-    ; de = source
-    ; hl = destination
-    ; b = length / 2
-.copyLoop
-    ldh     a, [rSTAT]
-    and     a, STATF_BUSY
-    jr      nz, .copyLoop
-    ld      a, [de]     ; 2 cycles
-    ld      [hli], a    ; 2 cycles
-    inc     de          ; 2 cycles
-    ld      a, [de]     ; 2 cycles
-    ld      [hli], a    ; 2 cycles
-    ; Total 10 cycles
-    ; Can't copy 3 bytes at a time because the byte count won't always
-    ; be divisible by 3
-    inc     de
-    dec     b
-    jr      nz, .copyLoop
-    
-    pop     de
-    
-.noNewTiles
-    pop     hl
-    
-    ei      ; Timing-insensitive stuff follows
-    
     ; Read the joypad
+    ; This comes before copying tiles so that it's at the same time every
+    ; frame
     
     ; Read D-Pad
     ld      a, P1F_GET_DPAD
@@ -142,6 +103,45 @@ VBlankHandler:
     ld      a, P1F_GET_NONE
     ldh     [rP1], a
     
+    ; Copy any actors' new tiles to VRAM
+    ldh     a, [hActorNewTileLength]
+    ld      b, a    ; Save in B in case it will be used
+    inc     a
+    jr      z, .noNewTiles
+    
+    ; Get desination
+    ld      hl, hActorTileDest
+    ld      a, [hli]
+    ld      h, [hl]
+    ld      l, a
+    
+    push    de
+    ld      de, wActorTileBuffer
+    
+    ; Copy the tiles to VRAM
+    ; de = source
+    ; hl = destination
+    ; b = length / 2
+.copyLoop
+    ldh     a, [rSTAT]
+    and     a, STATF_BUSY
+    jr      nz, .copyLoop
+    ld      a, [de]     ; 2 cycles
+    ld      [hli], a    ; 2 cycles
+    inc     de          ; 2 cycles
+    ld      a, [de]     ; 2 cycles
+    ld      [hli], a    ; 2 cycles
+    ; Total 10 cycles
+    ; Can't copy 3 bytes at a time because the byte count won't always
+    ; be divisible by 3
+    inc     de
+    dec     b
+    jr      nz, .copyLoop
+    
+    pop     de
+    
+.noNewTiles
+    pop     hl
     pop     bc
     
     ldh     a, [hVBlankFlag]

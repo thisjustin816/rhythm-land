@@ -12,6 +12,10 @@ SECTION UNION "Game Variables", HRAM
 hEndDelay:
     DS 1
 
+; Index of the last large explosion created
+hLargeExplosionIndex:
+    DS 1
+
 SECTION "Battleship Game Setup", ROMX
 
 xGameSetupBattleship::
@@ -80,6 +84,11 @@ xGameSetupBattleship::
     ; Delay after the music ends
     ld      a, END_DELAY
     ldh     [hEndDelay], a
+    
+    xor     a, a
+    ldh     [hLargeExplosionIndex], a
+    ; Actors other than large explosions don't use tile streaming
+    ldh     [hTileStreamingEnable], a
     
     ld      a, BATTLESHIP_CUE_TIME
     ld      c, BANK(xHitTableBattleship)
@@ -331,66 +340,130 @@ xActorProjectileRightDefinition:
     DB PROJECTILE_X, PROJECTILE_Y
     DB PROJECTILE_RIGHT_SPEED_X, PROJECTILE_SPEED_Y
 
-SECTION "Battleship Left Boat Actor", ROMX
+SECTION "Battleship Boat Actors", ROMX
 
 xActorBoatLeft::
     ; Kill if shot
     ldh     a, [hNewKeys]
     bit     PADB_LEFT, a
     ret     z
-    
-    ; Manually kill before creating new actors
-    ld      hl, wActorTypeTable
-    add     hl, bc
-    ld      [hl], ACTOR_EMPTY
-    ; Create explosion
-    ASSERT BANK(xActorSmallExplosionLeft1Definition) == BANK(@)
-    ld      de, xActorSmallExplosionLeft1Definition
-    call    ActorNew
-    ASSERT BANK(xActorSmallExplosionLeft2Definition) == BANK(@)
-    ld      de, xActorSmallExplosionLeft2Definition
-    call    ActorNew
-    ; Skip update
-    pop     af
-    jp      ActorsUpdate.next
-
-xActorSmallExplosionLeft1Definition:
-    DB ACTOR_SMALL_EXPLOSION
-    DB EXPLOSION_LEFT_X, EXPLOSION_Y
-    DB 0, 0
-xActorSmallExplosionLeft2Definition:
-    DB ACTOR_SMALL_EXPLOSION
-    DB EXPLOSION_LEFT_X + 8, EXPLOSION_Y + 8
-    DB 0, 0
-
-SECTION "Battleship Right Boat Actor", ROMX
+    ld      de, PADF_LEFT << 8 | 0
+    jr      xShootBoat
 
 xActorBoatRight::
     ; Kill if shot
     ldh     a, [hNewKeys]
     bit     PADB_A, a
     ret     z
-    
+    ld      de, PADF_A << 8 | 1
+    ; Fall-through
+
+; Blow up a boat
+; @param    bc  Actor index
+; @param    d   The boat's hit key
+; @param    e   Side (0 = left, 1 = right)
+xShootBoat:
+    push    bc
     ; Manually kill before creating new actors
     ld      hl, wActorTypeTable
     add     hl, bc
     ld      [hl], ACTOR_EMPTY
-    ; Create explosion
-    ASSERT BANK(xActorSmallExplosionRight1Definition) == BANK(@)
-    ld      de, xActorSmallExplosionRight1Definition
+    
+    ; A Perfect shot gets a large explosion
+    ldh     a, [hLastHitRating]
+    cp      a, HIT_PERFECT
+    jr      nz, .small
+    ldh     a, [hLastRatedKeys]
+    and     a, d
+    jr      z, .small
+    
+    ; Use the tiles that haven't been used for the longest
+    ldh     a, [hLargeExplosionIndex]
+    inc     a
+    cp      a, LARGE_EXPLOSION_COUNT
+    jr      c, .indexOk
+    xor     a, a
+.indexOk
+    ldh     [hLargeExplosionIndex], a
+    ld      d, a    ; Save for getting the definition
+    
+    ; Kill any explosion that's still using them
+    add     a, ACTOR_LARGE_EXPLOSION_1
+    ld      hl, wActorTypeTable
+    ld      c, MAX_ACTOR_COUNT
+.killLoop
+    cp      a, [hl]
+    jr      nz, .noKill
+    ld      [hl], ACTOR_EMPTY
+.noKill
+    inc     hl
+    dec     c
+    jr      nz, .killLoop
+    
+    ; Create the explosion
+    ld      a, d
+    add     a, a    ; index * 2
+    add     a, e    ; index * 2 + side
+    ld      d, a
+    add     a, a    ; * 2
+    add     a, a    ; * 4
+    add     a, d    ; * 5 (Definition size)
+    add     a, LOW(xActorLargeExplosionDefinitions)
+    ld      l, a
+    adc     a, HIGH(xActorLargeExplosionDefinitions)
+    sub     a, l
+    ld      h, a
+    push    de
+    ld      d, h
+    ld      e, l
     call    ActorNew
-    ASSERT BANK(xActorSmallExplosionRight2Definition) == BANK(@)
-    ld      de, xActorSmallExplosionRight2Definition
+    pop     de
+    ; When both boats are shot at once, only one explosion's tiles can be
+    ; copied per frame -> keep the right one a frame behind
+    ld      hl, wActorCelCountdownTable
+    add     hl, bc
+    ld      a, [hl]
+    add     a, e
+    ld      [hl], a
+    jr      .done
+    
+.small
+    ld      a, e
+    and     a, a
+    ld      de, xActorSmallExplosionLeftDefinitions
+    jr      z, .gotSmall
+    ld      de, xActorSmallExplosionRightDefinitions
+.gotSmall
     call    ActorNew
+    call    ActorNew
+    
+.done
+    pop     bc
     ; Skip update
     pop     af
     jp      ActorsUpdate.next
 
-xActorSmallExplosionRight1Definition:
+xActorLargeExplosionDefinitions:
+    FOR INDEX, LARGE_EXPLOSION_COUNT
+    DB ACTOR_LARGE_EXPLOSION_1 + INDEX
+    DB EXPLOSION_LEFT_X, LARGE_EXPLOSION_Y
+    DB 0, 0
+    DB ACTOR_LARGE_EXPLOSION_1 + INDEX
+    DB EXPLOSION_RIGHT_X, LARGE_EXPLOSION_Y
+    DB 0, 0
+    ENDR
+
+xActorSmallExplosionLeftDefinitions:
+    DB ACTOR_SMALL_EXPLOSION
+    DB EXPLOSION_LEFT_X, EXPLOSION_Y
+    DB 0, 0
+    DB ACTOR_SMALL_EXPLOSION
+    DB EXPLOSION_LEFT_X + 8, EXPLOSION_Y + 8
+    DB 0, 0
+xActorSmallExplosionRightDefinitions:
     DB ACTOR_SMALL_EXPLOSION
     DB EXPLOSION_RIGHT_X, EXPLOSION_Y
     DB 0, 0
-xActorSmallExplosionRight2Definition:
     DB ACTOR_SMALL_EXPLOSION
     DB EXPLOSION_RIGHT_X + 8, EXPLOSION_Y + 8
     DB 0, 0

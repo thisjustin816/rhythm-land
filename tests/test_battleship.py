@@ -1,11 +1,11 @@
-"""Battleship's warnings: a boat's nose and a sound before each boat comes in."""
+"""Battleship's warnings before each boat, and its explosions."""
 
 import os
 import sys
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from harness import BATTLESHIP, PERFECT, RATING, Game, on_time
+from harness import BATTLESHIP, PERFECT, RATING, ROOT, SEAGULL_SERENADE, Game, on_time
 
 # From constants/sfx.inc
 LEFT, RIGHT, BOTH = 10, 11, 12
@@ -91,6 +91,115 @@ class Warnings(unittest.TestCase):
         self.play(lambda *_: [(-early, ["left", "a"]) for early in range(0, 43, 4)])
         self.check_warnings()
         self.assertEqual(self.overrides, {EMPTY})
+
+
+class Explosions(unittest.TestCase):
+    # First object tile of each large explosion, and of the small one
+    LARGE = (0xC8, 0xD8, 0xE8)
+    SMALL = range(0xB2, 0xC8)
+    # Bytes of tiles in each picture of the large explosion
+    SIZES = [count * 16 for count in (6, 8, 14, 14, 16, 16, 16)]
+    # First line of the large explosion
+    TOP = 34
+    # Enough to see every kind of hit, including two boats at once
+    HITS = 30
+
+    def play(self, plan):
+        with open(os.path.join(ROOT, "res", "battleship", "large-explosion.obj.2bpp"),
+                  "rb") as file:
+            pictures = [file.read(size) for size in self.SIZES]
+        self.overflows = 0
+        self.small = 0
+        self.shown = {tile: [] for tile in self.LARGE}
+
+        with Game() as game:
+            def end_of_actor():
+                self.overflows += game.pb.register_file.A == 40
+
+            def watch(game):
+                objects = [game.pb.memory[at:at + 4] for at in range(0xFE00, 0xFEA0, 4)]
+                tiles = [obj[2] for obj in objects if obj[0]]
+                self.small += any(tile in self.SMALL for tile in tiles)
+                for first in self.LARGE:
+                    picture = None
+                    if first in tiles:
+                        at = 0x8000 + first * 16
+                        count = sum(first <= tile < first + 16 for tile in tiles) * 32
+                        data = bytes(game.pb.memory[at:at + count])
+                        # This can be in the middle of copying the next one
+                        if data not in pictures:
+                            continue
+                        picture = pictures.index(data)
+                    if not self.shown[first] or self.shown[first][-1] != picture:
+                        self.shown[first].append(picture)
+
+            def copying():
+                line = game.pb.memory[0xFF44]
+                if game.pb.register_file.B == 64 and line < 144:
+                    self.half_copied = max(self.half_copied, line)
+
+            def copied():
+                line = game.pb.memory[0xFF44]
+                if line < 144:
+                    self.copied = max(self.copied, line)
+
+            game.to_game_select()
+            game.start_game(BATTLESHIP)
+            late = game.late_frames
+            self.half_copied = self.copied = 0
+            game.hook("ActorsUpdate.metaspriteEnd", end_of_actor)
+            game.hook("VBlankHandler.copyLoop", copying)
+            game.hook("VBlankHandler.noNewTiles", copied)
+            game.on_frame = watch
+            game.play(plan, stop=lambda: game.read("hNextHitNumber") > self.HITS)
+            self.assertLessEqual(game.late_frames - late, 2)
+
+    def test_perfect_shots_get_the_large_one(self):
+        self.play(on_time)
+        self.assertEqual(self.small, 0)
+        self.assertEqual(self.overflows, 0)
+        explosions = 0
+        for shown in self.shown.values():
+            runs = [[]]
+            for picture in shown:
+                if picture is None:
+                    runs.append([])
+                else:
+                    runs[-1].append(picture)
+            for run in filter(None, runs):
+                self.assertEqual(run, list(range(7)))
+                explosions += 1
+        # Some hits are two boats at once
+        self.assertGreater(explosions, self.HITS)
+        # Each half's tiles are there before the screen gets to it
+        self.assertLess(self.half_copied, self.TOP)
+        self.assertLess(self.copied, self.TOP + 16)
+
+    def test_other_shots_get_the_small_one(self):
+        self.play(lambda _, keys: [(-5, keys)])
+        self.assertGreater(self.small, 0)
+        self.assertEqual(self.overflows, 0)
+        for shown in self.shown.values():
+            self.assertEqual(shown, [None])
+
+
+class Buttons(unittest.TestCase):
+    def check_read_in_vblank(self, number):
+        """Copying a lot of tiles must not make the buttons late."""
+        lines = []
+        with Game() as game:
+            game.to_game_select()
+            game.start_game(number)
+            game.hook("ReadPadNibble", lambda: lines.append(game.pb.memory[0xFF44]))
+            game.play(on_time, stop=lambda: game.read("hNextHitNumber") > 8)
+        self.assertGreater(len(lines), 1000)
+        self.assertGreaterEqual(min(lines), 144)
+
+    def test_battleship(self):
+        self.check_read_in_vblank(BATTLESHIP)
+
+    def test_seagull_serenade(self):
+        self.check_read_in_vblank(SEAGULL_SERENADE)
 
 
 if __name__ == "__main__":

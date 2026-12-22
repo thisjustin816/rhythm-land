@@ -83,6 +83,21 @@ three rows of `background.bg.png` are the part of the sky that starts off the
 screen, with the rest of the third cloud drawn in. The background uses 254 tiles,
 and the screen transition needs the last of the 256.
 
+## Battleship's explosions
+
+A Perfect shot gets the large explosion and an OK one gets two small ones, which is
+what the artist drew them for. `gfx/battleship/large-explosion.obj.png` has the
+large one's first seven pictures cut into 8x16 sprites; the artist's animation file
+is in the history as `Large explosion.aseprite`. The last two pictures are only
+specks as dark as the sea.
+
+Its pictures are copied to VRAM as they're needed, to one of three places after the
+other sprite tiles. A sprite's tiles have to be there before the screen gets to it,
+so the explosion can't move much higher. Two explosions, two shots and two boats'
+noses take 39 of the 40 sprites. The animation is a little faster than the artist's
+so that it's over when the next boats come in, since there aren't enough sprites for
+both.
+
 ## Sprites during a screen transition
 
 Sprites are drawn over the window that makes the wipe, so `code/transition.asm`

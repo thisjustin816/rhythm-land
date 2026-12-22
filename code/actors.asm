@@ -3,6 +3,7 @@ INCLUDE "constants/actors.inc"
 INCLUDE "constants/screens.inc"
 INCLUDE "constants/transition.inc"
 INCLUDE "constants/games/skater-dude.inc"
+INCLUDE "constants/games/battleship.inc"
 
 SECTION "Actor Rendering Temporary Variables", HRAM
 
@@ -679,6 +680,24 @@ ActorSetTiles:
     ld      b, [hl]
     
     ; Get the pointer to the destination in VRAM
+    ldh     a, [hTileStreamingEnable]
+    and     a, a
+    jr      nz, .reservedTiles
+    ; Only large explosions have tiles to copy when actors don't have
+    ; reserved tiles. There's one place for each of the actor types.
+    push    bc
+    ld      b, HIGH(MAX_ACTOR_COUNT)
+    ld      hl, wActorTypeTable
+    add     hl, bc
+    ld      a, [hl]
+    pop     bc
+    ASSERT ACTOR_RESERVED_TILE_COUNT * 16 == 1 << 8
+    ASSERT ACTOR_LARGE_EXPLOSION_3 == ACTOR_LARGE_EXPLOSION_1 + 2
+    add     a, HIGH(vLargeExplosionTiles) - ACTOR_LARGE_EXPLOSION_1
+    ld      h, a
+    ld      l, LOW(vLargeExplosionTiles)
+    jr      .gotDestination
+.reservedTiles
     ASSERT HIGH(MAX_ACTOR_COUNT) == 0
     ld      a, c
     swap    a       ; actor index * 16
@@ -693,6 +712,7 @@ ActorSetTiles:
     add     hl, hl  ; actor index * 4
     add     hl, hl  ; actor index * 8
     add     hl, hl  ; actor index * 16
+.gotDestination
     
     ; If another actor is already using the tile buffer, copy directly
     ; to VRAM

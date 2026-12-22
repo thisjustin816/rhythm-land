@@ -13,7 +13,7 @@ SKATER_DUDE, PANCAKE, BATTLESHIP, SEAGULL_SERENADE = range(4)
 JUKEBOX, TITLE, GAME_SELECT, RATING = 5, 6, 7, 8
 BAD, OK, GREAT, PERFECT = range(4)
 
-# The game reads the buttons late in a frame that copied actor tiles, so it can
+# The original game reads the buttons late in a frame that copied tiles, so it can
 # miss a press that only lasts one of PyBoy's frames
 PRESS_FRAMES = 3
 
