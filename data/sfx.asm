@@ -16,6 +16,9 @@ SFX_Table::
     DW SFX11_CHNL0, 0, 0, 0
     DW SFX12_CHNL0, 0, 0, 0
     DW SFX13_CHNL0, 0, 0, 0
+    DW SFX14_CHNL0, 0, 0, 0
+    DW SFX15_CHNL0, 0, 0, 0
+    DW 0, 0, 0, SFX16_CHNL3
 
 SFX1_CHNL0:
     DB $07, $0B, $1F
@@ -219,4 +222,39 @@ SFX13_CHNL0:
     DB $05, $C1, $04, $AC
     DB $87, $00, $04, $00
     DB $04, $05, $00, $01
+    DB $80, $02
+
+; An OK flip: the first half of the Perfect flip's rise, without its ring
+SFX14_CHNL0:
+    DB $07, $0B, $08, $0A
+    DB $80, $05, $F1, $04
+    DB $C2, $86, $00, $02
+    DB $04, $04, $87, $00
+    DB $04, $05, $00, $01
+    DB $80, $02
+; A Bad flip: a low fall instead of a rise
+SFX15_CHNL0:
+    DB $07, $0B, $08, $0A
+    DB $80, $05, $F2, $04
+    DB $C2, $86, $00, $02
+    DB $04, $0B, $86, $00
+    DB $02, $04, $D7, $84
+    DB $00, $02, $04, $63
+    DB $83, $00, $0A, $05
+    DB $00, $01, $80, $02
+; A kitchen timer's ring before each flip. The noise channel's short pattern
+; makes a pitch, here going between about C7 and C8, which stands out from the
+; sizzling that the music plays on that channel all the time.
+SFX16_CHNL3:
+    DB $07, $0A, $09, $05
+    DB $A3, $01, $80, $00
+    DB $02, $0A, $08, $05
+    DB $A3, $01, $80, $00
+    DB $02, $0A, $09, $05
+    DB $A3, $01, $80, $00
+    DB $02, $0A, $08, $05
+    DB $A3, $01, $80, $00
+    DB $02, $0A, $09, $05
+    DB $92, $01, $80, $00
+    DB $06, $05, $00, $01
     DB $80, $02

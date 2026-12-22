@@ -24,6 +24,7 @@ ActorRoutineTable::
     full_pointer xActorSeagullPlayer    ; ACTOR_SEAGULL_3
     full_pointer xActorPancake  ; ACTOR_LARGE_PANCAKE
     full_pointer xActorPancake  ; ACTOR_SMALL_PANCAKE
+    full_pointer Null   ; ACTOR_STEAM
     full_pointer Null   ; ACTOR_CURSOR
     full_pointer Null   ; ACTOR_SHIP
     full_pointer Null   ; ACTOR_SHIP_CANNON
@@ -60,6 +61,7 @@ ActorAnimationTable::
     full_pointer xActorSeagull3Animation    ; ACTOR_SEAGULL_3
     full_pointer xActorLargePancakeAnimation    ; ACTOR_LARGE_PANCAKE
     full_pointer xActorSmallPancakeAnimation    ; ACTOR_SMALL_PANCAKE
+    full_pointer xActorSteamAnimation   ; ACTOR_STEAM
     full_pointer xActorCursorAnimation  ; ACTOR_CURSOR
     full_pointer xActorShipAnimation    ; ACTOR_SHIP
     full_pointer xActorShipCannonAnimation  ; ACTOR_SHIP_CANNON
@@ -96,6 +98,7 @@ ActorMetaspriteTable::
     full_pointer xActorSeagull3Metasprites  ; ACTOR_SEAGULL_3
     full_pointer xActorLargePancakeMetasprites  ; ACTOR_LARGE_PANCAKE
     full_pointer xActorSmallPancakeMetasprites  ; ACTOR_SMALL_PANCAKE
+    full_pointer xActorSteamMetasprites ; ACTOR_STEAM
     full_pointer xActorCursorMetasprites    ; ACTOR_CURSOR
     full_pointer xActorShipMetasprites  ; ACTOR_SHIP
     full_pointer xActorShipCannonMetasprites    ; ACTOR_SHIP_CANNON

@@ -6,24 +6,10 @@ INCLUDE "constants/actors.inc"
 INCLUDE "constants/sfx.inc"
 INCLUDE "constants/SoundSystem.inc"
 INCLUDE "constants/engine.inc"
-INCLUDE "constants/hits.inc"
 
 SECTION UNION "Game Variables", HRAM
 
 hEndDelay:
-    DS 1
-
-; Position in the hit table of the next hit to warn the player about, and
-; the number of frames until then
-hCuePointer:
-.low
-    DS 1
-.high
-    DS 1
-hCueDelay:
-.low
-    DS 1
-.high
     DS 1
 
 SECTION "Battleship Game Setup", ROMX
@@ -65,6 +51,7 @@ xGameSetupBattleship::
     ASSERT BATTLESHIP_OCEAN_SIZE * 3 == SCRN_Y_B
     
     ; Load first background map
+    ; The second map has to wait, because the transition is still using it
     ASSERT BANK(xMap1) == BANK(@)
     ASSERT xMap1 == xSpriteTiles.end
     ; de = xMap1
@@ -81,24 +68,6 @@ xGameSetupBattleship::
     ld      de, xMap1
     ld      c, BATTLESHIP_OCEAN_SIZE
     call    LCDMemcopyMap
-    ; Load second background map
-    ASSERT BANK(xMap2) == BANK(@)
-    ASSERT xMap2 == xMap1.end
-    ; de = xMap2
-    ld      hl, _SCRN1
-    ld      c, BATTLESHIP_OCEAN_SIZE
-    call    LCDMemcopyMap
-    ld      de, xMap2
-    ld      c, BATTLESHIP_OCEAN_SIZE
-    call    LCDMemcopyMap
-    ld      de, xMap2
-    ld      c, BATTLESHIP_OCEAN_SIZE
-    call    LCDMemcopyMap
-    ; 1 extra time for scrolling
-    ld      de, xMap2
-    ld      c, BATTLESHIP_OCEAN_SIZE
-    call    LCDMemcopyMap
-    
     ; Create the Ship actor
     ASSERT BANK(xActorShipCannonDefinition) == BANK(@)
     ld      de, xActorShipCannonDefinition
@@ -112,7 +81,10 @@ xGameSetupBattleship::
     ld      a, END_DELAY
     ldh     [hEndDelay], a
     
-    call    BattleshipInitCue
+    ld      a, BATTLESHIP_CUE_TIME
+    ld      c, BANK(xHitTableBattleship)
+    ld      hl, xHitTableBattleship
+    call    WarningInit
     
     ; Set up game data
     ld      c, BANK(xHitTableBattleship)
@@ -151,8 +123,6 @@ xActorShipDefinition:
     DB BATTLESHIP_SHIP_X, BATTLESHIP_SHIP_Y
     DB 0, 0
 
-SECTION "Battleship Game Loop", ROMX
-
 xGameBattleship::
     rst     WaitVBlank
     
@@ -169,6 +139,15 @@ xGameBattleship::
     ASSERT TRANSITION_STATE_OFF == 0
     and     a, a
     jr      nz, xGameBattleship
+    
+    ; Load the second background map, now that the transition is done with
+    ; it, with 1 extra time for scrolling
+    ld      hl, _SCRN1
+    REPT 4
+    ld      de, xMap2
+    ld      c, BATTLESHIP_OCEAN_SIZE
+    call    LCDMemcopyMap
+    ENDR
     
     ; Start music
     ld      c, BANK(Inst_Battleship)
@@ -196,19 +175,8 @@ xGameBattleship::
     call    ActorsUpdate
     
     ; Check for warning about a boat
-    ; This counts in the same way as the engine does for hits
-    ld      hl, hCueDelay.low
-    ld      a, [hl]
-    dec     [hl]
-    and     a, a
-    jr      nz, .noCue
-    ASSERT hCueDelay.high == hCueDelay.low + 1
-    inc     l
-    ld      a, [hl]
-    dec     [hl]
-    and     a, a
-    call    z, .cueBoat
-.noCue
+    call    WarningUpdate
+    call    nz, .cueBoat
     
     ld      a, [wMusicSyncData]
     ASSERT SYNC_NONE == -1
@@ -251,7 +219,7 @@ xGameBattleship::
     ; Game is over -> go to the overall rating screen
     ld      a, SCREEN_RATING
     call    TransitionStart
-    jr      xGameBattleship
+    jp      xGameBattleship
 
 .notOver
     ; Update the background (ocean waves) every 16 frames
@@ -265,9 +233,6 @@ xGameBattleship::
     jp      xGameBattleship
 
 .cueBoat
-    call    BattleshipNextCue
-    ret     z   ; No more hits
-    
     ; a = hit keys
     ld      b, SFX_BOAT_BOTH
     cp      a, PADF_LEFT | PADF_A
@@ -365,69 +330,6 @@ xActorProjectileRightDefinition:
     DB ACTOR_PROJECTILE
     DB PROJECTILE_X, PROJECTILE_Y
     DB PROJECTILE_RIGHT_SPEED_X, PROJECTILE_SPEED_Y
-
-SECTION "Battleship Cue Timing", ROM0
-
-BattleshipInitCue:
-    ld      a, BANK(xHitTableBattleship)
-    ld      [rROMB0], a
-    ld      hl, xHitTableBattleship + 1 ; Skip the game's hit keys
-    call    BattleshipReadHitDelay
-    ; Warn about every hit this much earlier
-    ld      a, e
-    sub     a, BATTLESHIP_CUE_TIME
-    ldh     [hCueDelay.low], a
-    ld      a, d
-    sbc     a, 0
-    ldh     [hCueDelay.high], a
-    ; Restore the game's bank
-    ldh     a, [hCurrentBank]
-    ld      [rROMB0], a
-    ret
-
-; Get the keys of the hit to warn about now, and how long to wait before
-; warning about the one after it
-; @return   a   Hit keys
-; @return   zf  Set if there are no more hits
-BattleshipNextCue:
-    ld      a, BANK(xHitTableBattleship)
-    ld      [rROMB0], a
-    ld      hl, hCuePointer
-    ld      a, [hli]
-    ld      h, [hl]
-    ld      l, a
-    ; Skip this hit's delay, which is already over
-    ld      a, [hli]
-    ASSERT HITS_END == 0
-    and     a, a
-    jr      z, .done
-    inc     hl
-    ld      b, [hl] ; b = hit keys
-    inc     hl
-    call    BattleshipReadHitDelay
-    ld      a, b
-    and     a, a
-.done
-    ; Restore the game's bank (doesn't affect Z)
-    ldh     a, [hCurrentBank]
-    ld      [rROMB0], a
-    ld      a, b
-    ret
-
-; @param    hl  Pointer to an entry in the hit table
-; @return   de  Number of frames until that hit
-BattleshipReadHitDelay:
-    ld      a, l
-    ldh     [hCuePointer.low], a
-    ld      a, h
-    ldh     [hCuePointer.high], a
-    ld      a, [hli]
-    ld      e, a
-    ldh     [hCueDelay.low], a
-    ld      d, [hl]
-    ld      a, d
-    ldh     [hCueDelay.high], a
-    ret
 
 SECTION "Battleship Left Boat Actor", ROMX
 

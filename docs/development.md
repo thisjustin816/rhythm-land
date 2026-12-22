@@ -54,6 +54,19 @@ startup, which is also how a new cartridge gets its first save.
 from `gfx/menus/` in the sprite palettes' colors. The small ones sit on a light
 gray tag, since the games' pictures are as dark as the medals' outlines.
 
+## Pancake's background
+
+`gfx/pancake/background.bg.png` is the background, followed by the rows that have
+the pan in them for each of the two cels of it being flipped. All of it has to fit
+in 255 tiles, since the screen transition uses the last one. Fourteen of the
+flipping pan's tiles were changed by a few pixels each so that they match others;
+the original drawings are in the history as `background-flip-1.bg.png` and
+`background-flip-2.bg.png`.
+
+The pan is drawn on whichever background map isn't being shown, and then that map
+is shown. The transition uses the second map for its wipe, so a game that needs
+that map has to wait for the transition to finish before loading it.
+
 ## Rights
 
 The code, art and music are under the [MIT License](../LICENSE), copyright

@@ -59,6 +59,11 @@ TransitionStart::
     ld      hl, $8FF0
     lb      bc, $FF, 16
     call    LCDMemsetSmall
+    ; Stop showing the window's tilemap as the background
+    ldh     a, [hLCDC]
+    and     a, ~LCDCF_BG9C00
+    ldh     [hLCDC], a
+    ldh     [rLCDC], a
     ; Fill window tilemap
     ld      hl, _SCRN1
     ; b = $FF

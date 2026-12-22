@@ -874,6 +874,8 @@ xActorSkaterDude::
     ldh     [hSkaterDudeState], a
     jp      .updateJump
 
+    ; Keep the table on one page
+    ALIGN 4
 xJumpPositionTable:
     DB SKATER_DUDE_Y - SKATER_DUDE_JUMP_HEIGHT * 1/3, 1
     DB SKATER_DUDE_Y - SKATER_DUDE_JUMP_HEIGHT * 2/3, 1

@@ -21,6 +21,10 @@ hLastPancakeCooked:
 hCounterCountdown:
     DS 1
 
+; Number of frames left of the pan being flipped, or 0 if it isn't
+hPanCountdown:
+    DS 1
+
 SECTION "Pancake Game Setup", ROMX
 
 xGameSetupPancake::
@@ -63,9 +67,18 @@ xGameSetupPancake::
     ld      a, -1
     ldh     [hCounterCountdown], a
     
+    ; The pan isn't being flipped
+    xor     a, a
+    ldh     [hPanCountdown], a
+    
     ; Delay after the music ends
     ld      a, END_DELAY
     ldh     [hEndDelay], a
+    
+    ld      a, PANCAKE_WARNING_TIME
+    ld      c, BANK(xHitTablePancake)
+    ld      hl, xHitTablePancake
+    call    WarningInit
     
     ; Set up game data
     ld      c, BANK(xHitTablePancake)
@@ -73,16 +86,18 @@ xGameSetupPancake::
     jp      EngineInit
 
 xBackgroundTiles9000:
-    INCBIN "res/pancake/background-normal.bg.2bpp", 0, 128 * 16
+    INCBIN "res/pancake/background.bg.2bpp", 0, 128 * 16
 .end
 xBackgroundTiles8800:
-    INCBIN "res/pancake/background-normal.bg.2bpp", 128 * 16
+    INCBIN "res/pancake/background.bg.2bpp", 128 * 16
 .end
+    ; The transition uses the last tile
+    ASSERT @ - xBackgroundTiles9000 <= 255 * 16
 
+; The whole background, and then the rows that have the pan in them for each
+; cel of it being flipped
 xMap:
-    INCBIN "res/pancake/background-normal.bg.tilemap"
-
-SECTION "Pancake Game Loop", ROMX
+    INCBIN "res/pancake/background.bg.tilemap"
 
 xGamePancake::
     rst     WaitVBlank
@@ -101,6 +116,13 @@ xGamePancake::
     and     a, a
     jr      nz, xGamePancake
     
+    ; Use the window's map for flipping the pan, now that the transition is
+    ; done with it
+    ld      de, xMap
+    ld      hl, _SCRN1
+    ld      c, SCRN_Y_B
+    call    LCDMemcopyMap
+    
     ; Start music
     ld      c, BANK(Inst_Pancake)
     ld      de, Inst_Pancake
@@ -113,6 +135,23 @@ xGamePancake::
 .noTransition
     call    EngineUpdate
     call    ActorsUpdate
+    
+    ; Check for warning about a flip
+    call    WarningUpdate
+    jr      z, .noWarning
+    ld      b, SFX_PANCAKE_TIMER
+    call    SFX_Play
+    ASSERT BANK(xActorSteamDefinition) == BANK(@)
+    ld      de, xActorSteamDefinition
+    call    ActorNew
+.noWarning
+    
+    ldh     a, [hPanCountdown]
+    and     a, a
+    jr      z, .noFlip
+    call    .updatePan
+    jr      xGamePancake
+.noFlip
     
     ; Check if the game is over
     ld      a, [wMusicPlayState]
@@ -127,6 +166,44 @@ xGamePancake::
     ld      a, SCREEN_RATING
     call    TransitionStart
     jr      xGamePancake
+
+.updatePan
+    dec     a
+    ldh     [hPanCountdown], a
+    ld      de, xMap + SCRN_Y_B * SCRN_X_B
+    cp      a, PAN_FLIP_CEL_TIME * 2
+    jr      z, .drawPan
+    ld      de, xMap + (SCRN_Y_B + PAN_HEIGHT) * SCRN_X_B
+    cp      a, PAN_FLIP_CEL_TIME
+    jr      z, .drawPan
+    ld      de, xMap + PAN_TILE_Y * SCRN_X_B
+    dec     a
+    jr      z, .drawPan
+    inc     a
+    ret     nz
+    ; Always finish on the first map, since the transition needs the second
+    ldh     a, [hLCDC]
+    and     a, LCDCF_BG9C00
+    ret     z
+.drawPan
+    ; Draw on the map that isn't being shown, and then show it
+    ld      hl, _SCRN0 + PAN_TILE_Y * SCRN_VX_B
+    ldh     a, [hLCDC]
+    and     a, LCDCF_BG9C00
+    jr      nz, .gotMap
+    ld      h, HIGH(_SCRN1 + PAN_TILE_Y * SCRN_VX_B)
+.gotMap
+    ld      c, PAN_HEIGHT
+    call    LCDMemcopyMap
+    ldh     a, [hLCDC]
+    xor     a, LCDCF_BG9800 ^ LCDCF_BG9C00
+    ldh     [hLCDC], a
+    ret
+
+xActorSteamDefinition:
+    DB ACTOR_STEAM
+    DB STEAM_X, STEAM_Y
+    DB 0, STEAM_SPEED
 
 SECTION "Large Pancake Cue", ROMX
 
@@ -243,6 +320,10 @@ xActorPancake::
     rra     ; Move bit 0 to carry
     ret     nc
     
+    ; Flip the pan along with it
+    ld      a, PAN_FLIP_CEL_TIME * 2 + 1
+    ldh     [hPanCountdown], a
+    
     ; If this is an odd-numbered (zero-indexed) hit, the pancake comes
     ; off the pan
     ldh     a, [hLastPlayerHitNumber]
@@ -259,6 +340,18 @@ xActorPancake::
     DB      $DA     ; jp c, a16 to consume the next 2 bytes
 .stayOnPan
     ld      b, SFX_PANCAKE_FLIP_1
+    ; Only a Perfect flip gets those sounds
+    ldh     a, [hLastHitRating]
+    ASSERT HIT_BAD == 0
+    and     a, a
+    jr      nz, .notBad
+    ld      b, SFX_PANCAKE_FLIP_BAD
+.notBad
+    ASSERT HIT_OK == 1
+    dec     a
+    jr      nz, .notOK
+    ld      b, SFX_PANCAKE_FLIP_OK
+.notOK
     call    SFX_Play
     ASSERT HIGH(MAX_ACTOR_COUNT) == HIGH(0)
     ld      b, 0
