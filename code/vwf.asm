@@ -320,6 +320,7 @@ PrintVWFText::
 	xor a
 	ld [wTextCurPixel], a
 	ld [wNbNewlines], a
+	ld [wTextMargin], a
 .dontFlush
 
 	; Force buffer refill by making these two identical
@@ -1239,7 +1240,7 @@ TextNewline:
 	cp 2
 	call nc, FlushVWFBuffer
 	; Reset position
-	xor a
+	ld a, [wTextMargin]
 	ld [wTextCurPixel], a
 
 	ld de, wNbNewlines
@@ -1430,6 +1431,10 @@ wTextRemainingLines::
 wNewlinesUntilFull::
 	db
 ; Length, in pixels, of the current text line
+; Number of pixels to leave empty at the start of each line, less than 8
+; PrintVWFText resets it for a new string, so set it and wTextCurPixel after that
+wTextMargin::
+	db
 wTextLineLength::
 	db
 wLineRemainingPixels::

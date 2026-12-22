@@ -28,6 +28,8 @@ DEF vDescText EQU _SCRN0
 
 DEF DESC_TEXT_LINE_LENGTH EQU 8
 DEF DESC_TEXT_LINE_COUNT EQU 10
+; Pixels between the edge of the screen and the text
+DEF DESC_TEXT_MARGIN EQU 3
 
 DEF vDescTextTiles EQU $8A00
 DEF DESC_TEXT_TILES_START EQU LOW(vDescTextTiles / 16)

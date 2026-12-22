@@ -120,7 +120,7 @@ ScreenSetupGameSelect::
     jr      nz, .extraTilesLoop
     
     ; Set up text engine for game descriptions
-    ld      a, DESC_TEXT_LINE_LENGTH * 8 - 1
+    ld      a, DESC_TEXT_LINE_LENGTH * 8 - 1 - DESC_TEXT_MARGIN
     ld      [wTextLineLength], a
     ld      a, DESC_TEXT_LINE_COUNT
     ld      [wTextNbLines], a
@@ -481,6 +481,9 @@ UpdateSelection:
     ; hl = pointer to text
     ld      a, TEXT_NEW_STR
     call    PrintVWFText
+    ld      a, DESC_TEXT_MARGIN
+    ld      [wTextMargin], a
+    ld      [wTextCurPixel], a
     ; Reset pen position
     ld      a, DESC_TEXT_LINE_COUNT
     ld      [wTextRemainingLines], a
