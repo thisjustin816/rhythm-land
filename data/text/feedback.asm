@@ -10,7 +10,7 @@ MACRO rating_text
     full_pointer xTextPerfect\1
 ENDM
 
-SECTION "Overall Rating Text Table", ROM0
+SECTION "Overall Rating Text Table", ROM0, ALIGN[6]
 
 RatingTextTable::
     rating_text SkaterDude

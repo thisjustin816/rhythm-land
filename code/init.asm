@@ -28,8 +28,6 @@ Initialize::
     ldh     [rSCX], a
     ldh     [hSCY], a
     ldh     [rSCY], a
-    ; TODO: Use a player-reliant seed
-    ldh     [hRandomNumber], a
     ASSERT TRANSITION_STATE_OFF == 0
     ldh     [hTransitionState], a
     
@@ -134,6 +132,12 @@ Initialize::
     ; accurately
     
 .ignoreBadEmu::
+    call    InitSave
+    ; Seed the random number with the save data check value
+    ld      a, d
+    xor     a, e
+    ldh     [hRandomNumber], a
+    
     ; Starting with the title screen -> set it up
     ld      a, SCREEN_TITLE
     ldh     [hCurrentScreen], a

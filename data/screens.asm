@@ -1,6 +1,6 @@
 INCLUDE "macros/misc.inc"
 
-SECTION "Screen Table", ROM0
+SECTION "Screen Table", ROM0, ALIGN[5]
 
 ScreenTable::
     full_pointer xGameSkaterDude
@@ -14,7 +14,7 @@ ScreenTable::
     full_pointer ScreenRating
 .end::
 
-SECTION "Screen Setup Routine Table", ROM0
+SECTION "Screen Setup Routine Table", ROM0, ALIGN[5]
 
 ScreenSetupTable::
     full_pointer xGameSetupSkaterDude

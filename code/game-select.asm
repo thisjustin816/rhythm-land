@@ -17,6 +17,10 @@ ScreenSetupGameSelect::
     ; Set palette
     ld      a, GAME_SELECT_BGP
     ldh     [hBGP], a
+    ld      a, GAME_SELECT_OBP0
+    ldh     [hOBP0], a
+    ld      a, GAME_SELECT_OBP1
+    ldh     [hOBP1], a
     
     ; Reset scroll
     xor     a, a
@@ -46,6 +50,12 @@ ScreenSetupGameSelect::
     ld      hl, $8800
     ld      bc, SpriteTiles.end - SpriteTiles
     rst     LCDMemcopy
+    ASSERT LARGE_MEDAL_TILES_START == $80 + (SpriteTiles.end - SpriteTiles) / 16
+    ld      a, BANK(xMedalTiles)
+    ld      [rROMB0], a
+    ld      de, xMedalTiles
+    ld      bc, xMedalTiles.end - xMedalTiles
+    rst     LCDMemcopy
     
     ; Reset current selection
     ; TODO: Set it to the previously played game. Would probably require
@@ -60,6 +70,23 @@ ScreenSetupGameSelect::
     ; Create cursor actor
     ld      de, ActorCursorDefinition
     call    ActorNew
+    
+    ; Create medal actors
+    ld      de, ActorLargeMedalDefinition
+    call    ActorNew
+    ASSERT ActorSmallMedalDefinitions == ActorLargeMedalDefinition.end
+.smallMedalLoop
+    call    ActorNew
+    ; Show the best rating of the game that this medal is for
+    ld      a, c    ; a = actor index
+    sub     a, FIRST_SMALL_MEDAL_ACTOR
+    call    GetBestRating
+    ld      hl, wActorCelTable
+    add     hl, bc
+    ld      [hl], a
+    ld      a, c
+    cp      a, FIRST_SMALL_MEDAL_ACTOR + RATED_GAME_COUNT - 1
+    jr      c, .smallMedalLoop
     
     ; Load background map
     ld      a, BANK(xMap)
@@ -104,10 +131,41 @@ ActorCursorDefinition:
     DB 0, 0
     DB 0, 0
 
+SECTION "Game Select Medal Actor Definitions", ROM0
+
+ActorLargeMedalDefinition:
+    DB ACTOR_LARGE_MEDAL
+    DB 48, 0
+    DB 0, 0
+.end
+; One for each game with a rating, in order of game ID
+ActorSmallMedalDefinitions:
+    DB ACTOR_SMALL_MEDAL
+    DB 65 + SMALL_MEDAL_X, 16 + SMALL_MEDAL_Y
+    DB 0, 0
+    DB ACTOR_SMALL_MEDAL
+    DB 114 + SMALL_MEDAL_X, 16 + SMALL_MEDAL_Y
+    DB 0, 0
+    DB ACTOR_SMALL_MEDAL
+    DB 65 + SMALL_MEDAL_X, 57 + SMALL_MEDAL_Y
+    DB 0, 0
+    DB ACTOR_SMALL_MEDAL
+    DB 114 + SMALL_MEDAL_X, 57 + SMALL_MEDAL_Y
+    DB 0, 0
+.end
+    ASSERT .end - ActorSmallMedalDefinitions == RATED_GAME_COUNT * 5
+
 SECTION "Game Select Screen Sprite Tiles", ROM0
 
 SpriteTiles:
     INCBIN "res/game-select/cursor.obj.2bpp"
+.end
+
+SECTION "Game Select Screen Medal Tiles", ROMX
+
+xMedalTiles:
+    INCBIN "res/game-select/large-medals.obj.2bpp"
+    INCBIN "res/game-select/small-medals.obj.2bpp"
 .end
 
 SECTION "Game Select Screen Background Tiles for $9000", ROMX
@@ -367,6 +425,16 @@ UpdateSelection:
     ld      [hl], a
 .doneCel
     
+    ; Show the best rating of the selected game
+    ld      a, b
+    cp      a, RATED_GAME_COUNT
+    ld      a, CEL_MEDAL_HIDDEN
+    jr      nc, .setMedal
+    ld      a, b
+    call    GetBestRating
+.setMedal
+    ld      [wActorCelTable + LARGE_MEDAL_ACTOR], a
+    
     ; Get pointer to description text
     ld      a, b    ; a = game number
     add     a, a    ; game number * 2 (Pointer)
@@ -392,7 +460,7 @@ UpdateSelection:
     ld      hl, vDescText
     jp      SetPenPosition
 
-SECTION "Game Select Screen Cursor Position Table", ROM0
+SECTION "Game Select Screen Cursor Position Table", ROM0, ALIGN[4]
 
 CursorPositionTable:
     ;   X,Y    X,Y

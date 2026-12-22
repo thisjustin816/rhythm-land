@@ -1,6 +1,6 @@
 INCLUDE "macros/misc.inc"
 
-SECTION "Actor Subroutine Table", ROM0
+SECTION "Actor Subroutine Table", ROM0, ALIGN[7]
 
 ActorRoutineTable::
     full_pointer xActorSkaterDude   ; ACTOR_SKATER_DUDE
@@ -30,11 +30,12 @@ ActorRoutineTable::
     full_pointer Null   ; ACTOR_PROJECTILE
     full_pointer xActorBoatLeft ; ACTOR_BOAT_LEFT
     full_pointer xActorBoatRight    ; ACTOR_BOAT_RIGHT
-    full_pointer Null   ; ACTOR_BOAT
     full_pointer Null   ; ACTOR_SMALL_EXPLOSION
+    full_pointer Null   ; ACTOR_LARGE_MEDAL
+    full_pointer Null   ; ACTOR_SMALL_MEDAL
 .end::
 
-SECTION "Actor Animation Table", ROM0
+SECTION "Actor Animation Table", ROM0, ALIGN[7]
 
 ActorAnimationTable::
     full_pointer xActorSkaterDudeAnimation  ; ACTOR_SKATER_DUDE
@@ -65,9 +66,11 @@ ActorAnimationTable::
     full_pointer xActorBoatAnimation    ; ACTOR_BOAT_LEFT
     full_pointer xActorBoatAnimation    ; ACTOR_BOAT_RIGHT
     full_pointer xActorSmallExplosionAnimation  ; ACTOR_SMALL_EXPLOSION
+    full_pointer xActorMedalAnimation   ; ACTOR_LARGE_MEDAL
+    full_pointer xActorMedalAnimation   ; ACTOR_SMALL_MEDAL
 .end::
 
-SECTION "Actor Meta-Sprite Table", ROM0
+SECTION "Actor Meta-Sprite Table", ROM0, ALIGN[7]
 
 ActorMetaspriteTable::
     full_pointer xActorSkaterDudeMetasprites    ; ACTOR_SKATER_DUDE
@@ -98,4 +101,6 @@ ActorMetaspriteTable::
     full_pointer xActorBoatMetasprites  ; ACTOR_BOAT_LEFT
     full_pointer xActorBoatMetasprites  ; ACTOR_BOAT_RIGHT
     full_pointer xActorSmallExplosionMetasprites    ; ACTOR_SMALL_EXPLOSION
+    full_pointer xActorLargeMedalMetasprites    ; ACTOR_LARGE_MEDAL
+    full_pointer xActorSmallMedalMetasprites    ; ACTOR_SMALL_MEDAL
 .end::

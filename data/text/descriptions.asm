@@ -1,7 +1,7 @@
 INCLUDE "constants/charmap.inc"
 INCLUDE "macros/misc.inc"
 
-SECTION "Game Description Text Table", ROM0
+SECTION "Game Description Text Table", ROM0, ALIGN[5]
 
 DescTextTable::
     full_pointer xTextDescSkaterDude
@@ -15,7 +15,8 @@ DescTextTable::
 SECTION "Skater Dude Game Description", ROMX
 
 xTextDescSkaterDude:
-    DB "Skater Dude\n"
+    DB "Skater\n"
+    DB "Dude\n"
     DB "\n"
     DB "Show off gnarly skateboard tricks on the road by jumping in time.<END>"
 

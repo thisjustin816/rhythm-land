@@ -42,6 +42,18 @@ Set `RHYTHM_LAND_ROM` to test another build. Its `.sym` file has to be beside it
 PyBoy shows what the game's code does. It doesn't show how a console's screen,
 speaker or buttons add delay, so timing by feel still needs a real console.
 
+## Save data
+
+The best rating of each game is kept in battery-backed RAM, so the ROM needs an
+MBC5 cartridge with RAM and a battery. `code/save.asm` has the layout: a two-byte
+check value, then one byte per game that is 0 until the game has been played and
+the rating's ID plus 1 after that. A save whose check value is wrong is erased at
+startup, which is also how a new cartridge gets its first save.
+
+`gfx/game-select/large-medals.obj.png` and `small-medals.obj.png` are the medals
+from `gfx/menus/` in the sprite palettes' colors. The small ones sit on a light
+gray tag, since the games' pictures are as dark as the medals' outlines.
+
 ## Rights
 
 The code, art and music are under the [MIT License](../LICENSE), copyright

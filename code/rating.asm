@@ -65,10 +65,13 @@ ScreenSetupRating::
     ; Save rating type ID for drawing the graphic later on
     ld      a, b
     ldh     [hRatingType], a
+    ldh     a, [hCurrentScreen]
+    call    SaveRating
     
     ; Load appropriate background tiles
     ; Find pointer to tile data
-    ; a = rating type
+    ldh     a, [hRatingType]
+    ld      b, a
     add     a, a    ; rating type * 2 (Pointer)
     add     a, a    ; rating type * 4 (Length)
     add     a, b    ; rating type * 5 (+Bank)
