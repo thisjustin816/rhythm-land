@@ -154,7 +154,7 @@ class Game:
         self.press("a")
         self.wait_screen(game)
 
-    def play(self, plan, limit=8000, stop=None):
+    def play(self, plan, limit=8000, stop=None, press_frames=PRESS_FRAMES):
         """Play the current game to its rating screen.
 
         `plan(index, keys)` gets each hit's number and its keys, and returns a
@@ -185,7 +185,7 @@ class Game:
                     if -offset == until - 1:
                         for key in keys:
                             self.pb.button_press(key)
-                            held[key] = PRESS_FRAMES
+                            held[key] = press_frames
             held = {key: left - 1 for key, left in held.items()}
             self.tick()
         raise TimeoutError("the game never reached the rating screen")

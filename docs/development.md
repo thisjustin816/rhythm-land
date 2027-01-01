@@ -153,8 +153,10 @@ The code, art and music are under the [MIT License](../LICENSE), copyright
 martendo and eat_butt_loser_butt. [ATTRIBUTION.md](../ATTRIBUTION.md) lists the
 files that come from other projects: SoundSystem and gb-vwf, both MIT.
 
-One asset has no recorded source: the text font, `gfx/fonts/fenfo.png`, added
-with the text engine in 2021.
+The text font, `gfx/fonts/fenfo.png`, matches the upstream Git blob
+`cf0c5040225da7c23968b86cf7d4a8d26e978099`. In a
+[2021 spacing change](https://github.com/sinusoid-studios/rhythm-land/commit/5761a718db07077742a64688dd49e15624620828),
+martendo describes modeling Fenfo on his own handwriting.
 
 ## How to Play and practice
 
