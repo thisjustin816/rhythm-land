@@ -18,9 +18,11 @@ KEYS = {SKATER_DUDE: 23, PANCAKE: 36, BATTLESHIP: 136, SEAGULL_SERENADE: 27}
 UNSET = 0xEE
 
 
-def expected(total, bad, ok, perfect):
+def expected(total, bad, ok, perfect, mistimed=0):
     """The developer's weights: 1, 1/2, -1/2 and -1 for a miss, in halves."""
-    missed = max(0, total - perfect - ok - bad)
+    # Only distinct targets left with a Bad take the place of a miss.
+    assert 0 <= mistimed <= min(bad, total - perfect - ok)
+    missed = total - perfect - ok - mistimed
     score = 2 * perfect + ok - bad - 2 * missed
     percent = score * 100 / (total * 2)
     if percent < 60:
@@ -51,10 +53,12 @@ class Arithmetic(unittest.TestCase):
         def on_setup():
             if cls.counts is None:
                 return
-            total, bad, ok, perfect = cls.counts
+            total, bad, ok, perfect, mistimed = cls.counts
             cls.game.write("hNextHitNumber", total)
             if "hHitKeyTotal" in cls.game.symbols:
                 cls.game.write("hHitKeyTotal", total)
+            if "wAttemptCount" in cls.game.symbols:
+                cls.game.write("wAttemptCount", perfect + ok + mistimed)
             cls.game.write("hHitBadCount", bad)
             cls.game.write("hHitOKCount", ok)
             cls.game.write("hHitPerfectCount", perfect)
@@ -69,8 +73,8 @@ class Arithmetic(unittest.TestCase):
     def tearDownClass(cls):
         cls.game.close()
 
-    def rate(self, *counts):
-        type(self).counts = counts
+    def rate(self, total, bad, ok, perfect, mistimed=0):
+        type(self).counts = total, bad, ok, perfect, mistimed
         self.state.seek(0)
         self.game.pb.load_state(self.state)
         self.game.wait(lambda: self.game.read("hTransitionState") == 2, what="setup")
@@ -125,6 +129,15 @@ class Arithmetic(unittest.TestCase):
         self.check([(23, bad, 0, 0) for bad in (23, 46, 58, 92, 255)]
                    + [(23, bad, 0, 23) for bad in (1, 5, 9, 10, 18, 19, 46, 255)])
 
+    def test_mistimed_targets_and_strays(self):
+        # 18 Perfects, five misses. Two extra taps cannot turn Bad into OK.
+        self.assertEqual(self.rate(23, 0, 0, 18), BAD)
+        self.assertEqual(self.rate(23, 2, 0, 18), BAD)
+        # Actually attempting two of those five targets earns half a point each
+        # over missing them. A repeat of just one target doesn't.
+        self.assertEqual(self.rate(23, 2, 0, 18, 2), OK)
+        self.assertEqual(self.rate(23, 2, 0, 18, 1), BAD)
+
     def test_mixed_counts(self):
         cases = []
         for total in (27, 136, 255):
@@ -166,12 +179,12 @@ class Arithmetic(unittest.TestCase):
 
 
 class Play(unittest.TestCase):
-    def play(self, number, plan):
+    def play(self, number, plan, **kwargs):
         with Game() as game:
             game.to_game_select()
             game.start_game(number)
             late = game.late_frames
-            game.play(plan)
+            game.play(plan, **kwargs)
             # The two at most are the screen changing once the game is over
             self.assertLessEqual(game.late_frames - late, 2, "the game lagged")
             return game.hit_counts(), finish(game)
@@ -231,6 +244,46 @@ class Play(unittest.TestCase):
     def test_battleship_one_side_of_a_double(self):
         self.assertEqual(self.play(BATTLESHIP, lambda _, keys: [(0, keys[:1])]),
                          ((0, 0, 113), OK))
+
+    def test_duplicates_cannot_cancel_skipped_jumps(self):
+        def plan(index, keys):
+            if index < 5:
+                return []
+            if index < 7:
+                return [(-4, keys), (0, keys)]
+            return [(0, keys)]
+
+        self.assertEqual(self.play(SKATER_DUDE, plan), ((2, 0, 18), BAD))
+
+    def test_corrected_bad_does_not_cancel_another_miss(self):
+        def plan(index, keys):
+            if index < 5:
+                return []
+            if index < 7:
+                return [(-13, keys), (0, keys)]
+            return [(0, keys)]
+
+        self.assertEqual(self.play(SKATER_DUDE, plan), ((2, 0, 18), BAD))
+
+    def test_mistimed_jumps_count_once(self):
+        def plan(index, keys):
+            if index < 3:
+                return []
+            return [(-13 if index < 5 else 0, keys)]
+
+        self.assertEqual(self.play(SKATER_DUDE, plan), ((2, 0, 18), OK))
+
+    def test_repeated_side_with_fresh_side(self):
+        for first in ("left", "a"):
+            with self.subTest(first=first):
+                def plan(_, keys):
+                    if len(keys) == 1:
+                        return [(0, keys)]
+                    return [(-3, [first]), (0, keys)]
+
+                # Release before the second press so both keys have new edges.
+                self.assertEqual(self.play(BATTLESHIP, plan, press_frames=2),
+                                 ((23, 0, 136), GREAT))
 
     def test_same_key_twice_is_bad(self):
         def plan(_, keys):

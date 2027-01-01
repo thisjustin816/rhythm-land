@@ -76,6 +76,17 @@ hLastRatedKeys::
 hHitKeyTotal::
     DS 1
 
+SECTION "Attempted Hit Keys", WRAM0
+
+; A mistimed key can be tried again. Count each target just once, even
+; when a later press improves it to OK or Perfect.
+wAttemptCount::
+    DS 1
+wAttemptHit:
+    DS 1
+wAttemptKeys:
+    DS 1
+
 SECTION "Engine Initialization", ROM0
 
 ; Prepare the engine for a game
@@ -100,6 +111,9 @@ EngineInit::
     ldh     [hHitTablePointer.high], a
     xor     a, a    ; Reset hLastHitKeys
     ldh     [hHitKeyTotal], a
+    ld      [wAttemptCount], a
+    ld      [wAttemptHit], a
+    ld      [wAttemptKeys], a
     call    SetNextHit.skip
     
     ; Reset hit rating counts
@@ -176,7 +190,7 @@ EngineUpdate::
     ; Really far from the last hit, how's the next hit?
     and     a, a
     ld      l, LOW(hHitBadCount)
-    jr      nz, .countLoop
+    jp      nz, .countLoop
     
     ; Next hit is closer than the last (player is early)
     ASSERT hNextHitKeys == hLastHitKeys - 1
@@ -248,6 +262,7 @@ EngineUpdate::
     jr      z, .wrong
     
     ld      b, a    ; Save pressed hit keys for rating count
+    call    CountAttempts
     
     ; Check if this hit was already rated (disallow making it again)
     ; This comes after the block above so the values in D and E are
@@ -260,7 +275,12 @@ EngineUpdate::
     ldh     a, [hLastRatedKeys]
     cpl
     and     a, b
-    jr      nz, .gotUnratedKeys
+    jr      z, .allRepeated
+    ; Rate the fresh keys normally. Leave repeated keys in E but out
+    ; of D so .wrong charges them without changing the fresh rating.
+    ld      d, a
+    jr      .gotUnratedKeys
+.allRepeated
     ; Hit was made again, count it as Bad (negatively affect overall
     ; rating)
     ldh     a, [hScratch1]  ; Restore hit number
@@ -431,6 +451,40 @@ BankedReturn:
     pop     af
     ldh     [hCurrentBank], a
     ld      [rROMB0], a
+    ret
+
+SECTION "Count Attempted Keys", ROM0
+
+; B = pressed matching keys, L = closest hit number. As time advances
+; the closest hit only moves forward, so one mask suffices.
+; Preserves BC, DE and HL.
+CountAttempts:
+    ld      a, [wAttemptHit]
+    cp      a, l
+    jr      z, .sameHit
+    ld      a, l
+    ld      [wAttemptHit], a
+    xor     a, a
+    ld      [wAttemptKeys], a
+.sameHit
+    ld      a, [wAttemptKeys]
+    cpl
+    and     a, b
+    ret     z
+    push    bc
+    ld      c, a
+    ld      a, [wAttemptKeys]
+    or      a, b
+    ld      [wAttemptKeys], a
+    ld      a, [wAttemptCount]
+.loop
+    srl     c
+    adc     a, 0
+    inc     c
+    dec     c
+    jr      nz, .loop
+    ld      [wAttemptCount], a
+    pop     bc
     ret
 
 SECTION "Engine Next Hit Preparation", ROM0

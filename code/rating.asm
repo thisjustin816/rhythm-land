@@ -285,7 +285,6 @@ CalcRating:
     ld      b, 0
     ; Perfect: Weight 1
     ldh     a, [hHitPerfectCount]
-    ld      e, a
     ld      l, a
     ld      h, b
     add     hl, hl
@@ -294,24 +293,12 @@ CalcRating:
     ld      c, a
     add     hl, bc
     
-    ; Missed keys = Total - Perfects - OKs - Bads
-    ; Bads from pressing keys when there was nothing to hit can bring
-    ; this below 0, in which case there's nothing left to have missed
-    ldh     a, [hHitKeyTotal]
-    sub     a, e    ; e = Perfects
-    jr      c, .noMisses
-    sub     a, c    ; c = OKs
-    jr      c, .noMisses
+    ; A wrong key or repeat costs a Bad but never fills a missed slot.
+    ld      a, [wAttemptCount]
     ld      e, a
-    ldh     a, [hHitBadCount]
-    ld      c, a
-    ld      a, e
-    sub     a, c    ; c = Bads
-    jr      nc, .gotMisses
-.noMisses
-    xor     a, a
-.gotMisses
-    
+    ldh     a, [hHitKeyTotal]
+    sub     a, e
+
     ; Miss: Weight -1
     push    hl
     ld      l, a
