@@ -35,6 +35,11 @@ class WhackASoul(unittest.TestCase):
             with open(os.path.join(ROOT, "res", "whack-a-soul", "soul.obj.2bpp"),
                       "rb") as file:
                 art = file.read()
+            # Match the streamed halves after the transparent padding moves.
+            halves = [art[i:i + 32] for i in range(0, len(art), 32)]
+            for half in halves:
+                self.assertEqual(half[:8], bytes(8))
+            art = b"".join(half[8:] + bytes(8) for half in halves)
             pictures = [art[start:start + 64] for start in range(0, len(art), 64)]
             game.to_game_select()
             game.start_game(WHACK_A_SOUL)
@@ -95,6 +100,82 @@ class WhackASoul(unittest.TestCase):
                 self.assertEqual(self.souls[number][0], SOUL_X[key])
         self.assertLessEqual(self.late, 2, "the game lagged")
         self.assertLess(self.most_objects, 40)
+
+    def test_padding_is_transparent(self):
+        with open(os.path.join(ROOT, "res", "whack-a-soul", "arm.obj.2bpp"), "rb") as file:
+            arm = file.read()
+        # Original Y origins in screen pixels. Check every shifted strip
+        # against the unmodified resource, including its new OAM offset.
+        poses = {
+            "near3": (4, [56, 56, 63, 63, 59, 59, 63]),
+            "near4": (5, [55, 55, 64, 64, 66, 66, 68]),
+            "near5": (6, [57, 52, 65, 65, 65, 65, 68]),
+            "far2": (10, [54, 54, 59, 59, 50, 50, 55]),
+            "far3": (11, [53, 53, 53, 59, 59, 59, 59, 62]),
+            "far4": (12, [54, 54, 64, 64, 65, 65, 69]),
+            "far5": (13, [55, 55, 64, 64, 63, 63, 67]),
+        }
+
+        def ink(strip, y):
+            return [(y + i // 2, strip[i:i + 2]) for i in range(0, 32, 2)
+                    if any(strip[i:i + 2])]
+
+        with Game() as game, open(game.rom, "rb") as file:
+            rom = file.read()
+
+            def offset(label):
+                bank, address = game.symbols[label]
+                return bank * 0x4000 + address % 0x4000
+
+            for name, (pose, origins) in poses.items():
+                tiles = offset("xActorArmTiles." + name)
+                objects = offset("xActorArmMetasprites." + name)
+                for i, y in enumerate(origins):
+                    original = pose * 256 + i * 32
+                    start = tiles + rom[objects + i * 4 + 2] * 16
+                    self.assertEqual(ink(arm[original:original + 32], y),
+                                     ink(rom[start:start + 32], rom[objects + i * 4] - 16),
+                                     (name, i))
+
+    def test_swing_and_warnings_fit_scanlines(self):
+        """Check the next DMA's actual order, including transparent object rows."""
+        for plan in (on_time, lambda _, keys: [(0, ["left" if "a" in keys else "a"])],
+                     lambda _, keys: [(-2, keys)]):
+            with Game() as game:
+                game.to_game_select()
+                game.start_game(WHACK_A_SOUL)
+                base = game.address("xActorSoulAnimation")
+                whole = (game.address("xActorSoulAnimation.whole") - base) // 2
+                down = (game.address("xActorSoulAnimation.down") - base) // 2
+                shadow = game.address("wShadowOAM")
+                read_vblank = game.read_vblank
+                crowded = []
+
+                def inspect():
+                    read_vblank()
+                    count = game.read("hNextOAMSlot")
+                    if count <= 10 or game.read("hCurrentScreen") != WHACK_A_SOUL:
+                        return
+                    data = bytes(game.pb.memory[shadow:shadow + 4 * count])
+                    rows = [0] * 256
+                    for y, tile in zip(data[::4], data[2::4]):
+                        slot = tile // 16
+                        if slot and game.read("wActorTypeTable", slot) == SOUL:
+                            cel = game.read("wActorCelTable", slot)
+                            left = game.read("wActorCelCountdownTable", slot)
+                            # The final 13 frames of the raised pose are after the beat.
+                            live = cel < whole or (cel < down and left > 13)
+                        else:
+                            live = False
+                        for row in range(max(16, y), min(160, y + 16)):
+                            rows[row] += 1
+                            if rows[row] > 10:
+                                crowded.append(game.frames)
+                                self.assertTrue(slot and not live, (game.frames, row - 16, tile))
+
+                game.read_vblank = inspect
+                game.play(plan)
+                self.assertTrue(crowded)
 
     def test_perfect_play(self):
         self.play(on_time)

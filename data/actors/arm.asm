@@ -59,6 +59,26 @@ xActorArmAnimation::
     def_cel .far, FAR
 
 ; One row of 8 objects for each cel
+; Each argument after the pose number shifts one object's transparent
+; padding. Move the object origin by the same amount below. This opens
+; rows for the previous soul during its late window without moving ink.
+MACRO swing_tiles
+    DEF swing_offset = \1 * 256
+    SHIFT
+    REPT _NARG
+        IF (\1) < 0
+            DS -(\1) * 2, 0
+            INCBIN "res/whack-a-soul/arm.obj.2bpp", swing_offset, 32 + (\1) * 2
+        ELSE
+            INCBIN "res/whack-a-soul/arm.obj.2bpp", swing_offset + (\1) * 2, 32 - (\1) * 2
+            DS (\1) * 2, 0
+        ENDC
+        REDEF swing_offset = swing_offset + 32
+        SHIFT
+    ENDR
+    PURGE swing_offset
+ENDM
+
 xActorArmTiles::
 .stand
     INCBIN "res/whack-a-soul/arm.obj.2bpp", 0 * 16 * 16, 10 * 16
@@ -69,11 +89,11 @@ xActorArmTiles::
 .near2
     INCBIN "res/whack-a-soul/arm.obj.2bpp", 3 * 16 * 16, 14 * 16
 .near3
-    INCBIN "res/whack-a-soul/arm.obj.2bpp", 4 * 16 * 16, 14 * 16
+    swing_tiles 4, 0, -4, 7, 0, -4, 0, 7
 .near4
-    INCBIN "res/whack-a-soul/arm.obj.2bpp", 5 * 16 * 16, 14 * 16
+    swing_tiles 5, 0, -4, 0, -6, 0, 6, 6
 .near5
-    INCBIN "res/whack-a-soul/arm.obj.2bpp", 6 * 16 * 16, 14 * 16
+    swing_tiles 6, 0, 0, 7, 5, 5, 0, 6
 .near6
     INCBIN "res/whack-a-soul/arm.obj.2bpp", 7 * 16 * 16, 14 * 16
 .near7
@@ -81,13 +101,13 @@ xActorArmTiles::
 .far1
     INCBIN "res/whack-a-soul/arm.obj.2bpp", 9 * 16 * 16, 14 * 16
 .far2
-    INCBIN "res/whack-a-soul/arm.obj.2bpp", 10 * 16 * 16, 14 * 16
+    swing_tiles 10, 0, 0, 0, 0, 0, 0, -4
 .far3
-    INCBIN "res/whack-a-soul/arm.obj.2bpp", 11 * 16 * 16, 16 * 16
+    swing_tiles 11, 0, 0, 0, 0, -5, 0, 0, 0
 .far4
-    INCBIN "res/whack-a-soul/arm.obj.2bpp", 12 * 16 * 16, 14 * 16
+    swing_tiles 12, 0, -4, 6, -6, 0, 0, 6
 .far5
-    INCBIN "res/whack-a-soul/arm.obj.2bpp", 13 * 16 * 16, 14 * 16
+    swing_tiles 13, 0, -4, 7, -5, 0, 0, 6
 .far6
     INCBIN "res/whack-a-soul/arm.obj.2bpp", 14 * 16 * 16, 14 * 16
 .far7
@@ -154,30 +174,30 @@ xActorArmMetasprites::
     DB METASPRITE_END
 .near3
     obj 56, 68, 0, 0
-    obj 56, 76, 2, 0
-    obj 63, 57, 4, 0
+    obj 56 - 4, 76, 2, 0
+    obj 63 + 7, 57, 4, 0
     obj 63, 65, 6, 0
-    obj 59, 45, 8, 0
+    obj 59 - 4, 45, 8, 0
     obj 59, 53, 10, 0
-    obj 63, 53, 12, 0
+    obj 63 + 7, 53, 12, 0
     DB METASPRITE_END
 .near4
     obj 55, 67, 0, 0
-    obj 55, 75, 2, 0
+    obj 55 - 4, 75, 2, 0
     obj 64, 56, 4, 0
-    obj 64, 64, 6, 0
+    obj 64 - 6, 64, 6, 0
     obj 66, 43, 8, 0
-    obj 66, 50, 10, 0
-    obj 68, 52, 12, 0
+    obj 66 + 6, 50, 10, 0
+    obj 68 + 6, 52, 12, 0
     DB METASPRITE_END
 .near5
     obj 57, 71, 0, 0
     obj 52, 75, 2, 0
-    obj 65, 60, 4, 0
-    obj 65, 68, 6, 0
-    obj 65, 46, 8, 0
+    obj 65 + 7, 60, 4, 0
+    obj 65 + 5, 68, 6, 0
+    obj 65 + 5, 46, 8, 0
     obj 65, 54, 10, 0
-    obj 68, 55, 12, 0
+    obj 68 + 6, 55, 12, 0
     DB METASPRITE_END
 .near6
     obj 57, 73, 0, 0
@@ -212,35 +232,35 @@ xActorArmMetasprites::
     obj 59, 54, 6, 0
     obj 50, 29, 8, 0
     obj 50, 37, 10, 0
-    obj 55, 37, 12, 0
+    obj 55 - 4, 37, 12, 0
     DB METASPRITE_END
 .far3
     obj 53, 59, 0, 0
     obj 53, 67, 2, 0
     obj 53, 75, 4, 0
     obj 59, 44, 6, 0
-    obj 59, 52, 8, 0
+    obj 59 - 5, 52, 8, 0
     obj 59, 26, 10, 0
     obj 59, 34, 12, 0
     obj 62, 35, 14, 0
     DB METASPRITE_END
 .far4
     obj 54, 65, 0, 0
-    obj 54, 73, 2, 0
-    obj 64, 49, 4, 0
-    obj 64, 57, 6, 0
+    obj 54 - 4, 73, 2, 0
+    obj 64 + 6, 49, 4, 0
+    obj 64 - 6, 57, 6, 0
     obj 65, 31, 8, 0
     obj 65, 39, 10, 0
-    obj 69, 40, 12, 0
+    obj 69 + 6, 40, 12, 0
     DB METASPRITE_END
 .far5
     obj 55, 67, 0, 0
-    obj 55, 75, 2, 0
-    obj 64, 49, 4, 0
-    obj 64, 57, 6, 0
+    obj 55 - 4, 75, 2, 0
+    obj 64 + 7, 49, 4, 0
+    obj 64 - 5, 57, 6, 0
     obj 63, 31, 8, 0
     obj 63, 39, 10, 0
-    obj 67, 40, 12, 0
+    obj 67 + 6, 40, 12, 0
     DB METASPRITE_END
 .far6
     obj 56, 68, 0, 0

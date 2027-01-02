@@ -16,6 +16,10 @@ DEF SOUL_CUE_TIME EQU WHACK_A_SOUL_BEAT * 2
 ; Number of frames of its first cel while coming up
 DEF SOUL_UP_TIME EQU 2
 
+; All soul images start with four empty rows. Stream these at the bottom
+; and lower the object origins to clear the shoulder without moving any ink.
+DEF SOUL_PAD EQU 4
+
 ; The holes are where each hammer swing lands
 DEF SOUL_NEAR_X EQU 41
 DEF SOUL_NEAR_Y EQU 65
