@@ -21,6 +21,14 @@ hLastPerfectCount:
 hWhackedKey:
     DS 1
 
+; First object indices for this frame, before the renderer emits each pair
+hSoulCount:
+    DS 1
+hSpentSlot:
+    DS 1
+hLastSoulSlot:
+    DS 1
+
 SECTION "Whack-a-Soul Game", ROMX
 
 xGameSetupWhackASoul::
@@ -152,7 +160,12 @@ xGameWhackASoul::
     
     call    EngineUpdate
     call    xCheckWhack
+    xor     a, a
+    ldh     [hSoulCount], a
+    dec     a
+    ldh     [hSpentSlot], a
     call    ActorsUpdate
+    call    xProtectWarnings
     
     ; Check for a soul coming out
     call    WarningUpdate
@@ -266,6 +279,10 @@ xActorArm::
     jp      ActorSetAnimationOverride
 
 xActorSoul::
+    ld      hl, hSoulCount
+    inc     [hl]
+    ldh     a, [hNextOAMSlot]
+    ldh     [hLastSoulSlot], a
     ld      hl, wActorCelTable
     add     hl, bc
     ld      a, [hl]
@@ -274,7 +291,7 @@ xActorSoul::
     ret     c
     ; Already on the way out
     cp      a, CEL_SOUL_DOWN
-    ret     nc
+    jr      nc, .spent
     
     ; Check if this is the soul that was whacked
     ld      hl, wActorXPosTable
@@ -287,15 +304,30 @@ xActorSoul::
 .gotSide
     ldh     a, [hWhackedKey]
     and     a, d
+    jr      z, .unhit
     ld      a, CEL_SOUL_WHACKED
-    jp      nz, ActorSetCel
+    call    ActorSetCel
+.spent
+    ldh     a, [hNextOAMSlot]
+    ldh     [hSpentSlot], a
+    ret
+.unhit
     
     ; Make a sound on the first frame that it's up
     ld      hl, wActorCelTable
     add     hl, bc
     ld      a, [hl]
     cp      a, CEL_SOUL_WHOLE
-    ret     nc
+    jr      c, .rising
+    ; A late hit still counts. Only the draw priority changes once the
+    ; target beat passes and a third soul can be on its way.
+    ld      hl, wActorCelCountdownTable
+    add     hl, bc
+    ld      a, [hl]
+    cp      a, HIT_MISS_DELAY + 1
+    jr      c, .spent
+    ret
+.rising
     ld      hl, wActorCelCountdownTable
     add     hl, bc
     ld      a, [hl]
@@ -305,4 +337,44 @@ xActorSoul::
     ld      b, e
     call    SFX_Play
     pop     bc
+    ret
+
+; During fast alternations one soul can still be leaving as two warnings
+; share the same rows. Keep both warnings ahead of that outgoing pair.
+; Only shadow OAM changes. Actor order and tile reservations stay intact.
+xProtectWarnings:
+    ldh     a, [hSoulCount]
+    cp      a, 3
+    ret     c
+    ; The resting arm leaves room for all three. Preserve equal-X ties.
+    ASSERT ANIMATION_OVERRIDE_NONE == -1
+    ld      a, [wActorCelOverrideTable]
+    inc     a
+    ret     z
+    ldh     a, [hLastSoulSlot]
+    ld      b, a
+    ldh     a, [hSpentSlot]
+    cp      a, b
+    ret     nc                      ; already last or no spent soul
+    ASSERT LOW(wShadowOAM) == 0 && sizeof_OAM_ATTRS == 4
+    add     a, a
+    add     a, a
+    ld      l, a
+    ld      a, b
+    add     a, a
+    add     a, a
+    ld      e, a
+    ld      h, HIGH(wShadowOAM)
+    ld      d, h
+    ld      b, 2 * sizeof_OAM_ATTRS
+.exchange
+    ld      a, [de]
+    ld      c, a
+    ld      a, [hl]
+    ld      [de], a
+    ld      a, c
+    ld      [hli], a
+    inc     e
+    dec     b
+    jr      nz, .exchange
     ret

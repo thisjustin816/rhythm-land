@@ -56,23 +56,30 @@ xActorSoulAnimation::
     def_cel .down, DOWN
     def_cel .whacked, WHACKED
 
+MACRO soul_tiles
+    FOR half, 0, 2
+        INCBIN "res/whack-a-soul/soul.obj.2bpp", (\1 * 2 + half) * 32 + SOUL_PAD * 2, 32 - SOUL_PAD * 2
+        DS SOUL_PAD * 2, 0
+    ENDR
+ENDM
+
 xActorSoulTiles::
 .celPeek1
-    INCBIN "res/whack-a-soul/soul.obj.2bpp", 0 * 4 * 16, 4 * 16
+    soul_tiles 0
 .celUp2
-    INCBIN "res/whack-a-soul/soul.obj.2bpp", 1 * 4 * 16, 4 * 16
+    soul_tiles 1
 .celWhacked1
-    INCBIN "res/whack-a-soul/soul.obj.2bpp", 2 * 4 * 16, 4 * 16
+    soul_tiles 2
 .celWhacked4
-    INCBIN "res/whack-a-soul/soul.obj.2bpp", 3 * 4 * 16, 4 * 16
+    soul_tiles 3
 .celPeek2
-    INCBIN "res/whack-a-soul/soul.obj.2bpp", 4 * 4 * 16, 4 * 16
+    soul_tiles 4
 .celUp1
-    INCBIN "res/whack-a-soul/soul.obj.2bpp", 5 * 4 * 16, 4 * 16
+    soul_tiles 5
 .celWhacked2
-    INCBIN "res/whack-a-soul/soul.obj.2bpp", 6 * 4 * 16, 4 * 16
+    soul_tiles 6
 .celWhacked3
-    INCBIN "res/whack-a-soul/soul.obj.2bpp", 7 * 4 * 16, 4 * 16
+    soul_tiles 7
 
 SECTION "Soul Actor Meta-Sprite Data", ROMX
 
@@ -80,6 +87,6 @@ xActorSoulMetasprites::
     metasprite .soul
 
 .soul
-    obj 0, 0, $00, OAMF_PAL1
-    obj 0, 8, $02, OAMF_PAL1
+    obj SOUL_PAD, 0, $00, OAMF_PAL1
+    obj SOUL_PAD, 8, $02, OAMF_PAL1
     DB METASPRITE_END

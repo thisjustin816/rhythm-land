@@ -8,8 +8,13 @@ SECTION "Speed Lines Actor Animation Data", ROMX
 xActorSpeedLinesAnimation::
     animation SpeedLines
 
-    cel none, WHACK_SWING_TIME
-    FOR CEL, 1, 4 + 1
+    ; Stream the first picture while still hidden, before the hammer
+    ; lands and the soul and arm can both need new tiles in one frame.
+    cel none, WHACK_SWING_TIME - 1
+    set_tiles cel1, 4
+    cel none, 1
+    cel lines, 3
+    FOR CEL, 2, 4 + 1
     set_tiles cel{d:CEL}, 4
     cel lines, 3
     ENDR
